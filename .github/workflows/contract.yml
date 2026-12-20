@@ -39,7 +39,9 @@ on:
       - "!scripts/print-xcresult-failures.py"
       - "!scripts/ui-test-shards.py"
       - "!scripts/ci-sim-dyld-cache.sh"
+      - "!scripts/magpie_upstream.py"
       - "!.github/workflows/sim-cache.yml"
+      - "!.github/workflows/magpie-compat.yml"
   push:
     branches: [main]
     paths:
@@ -69,7 +71,9 @@ on:
       - "!scripts/print-xcresult-failures.py"
       - "!scripts/ui-test-shards.py"
       - "!scripts/ci-sim-dyld-cache.sh"
+      - "!scripts/magpie_upstream.py"
       - "!.github/workflows/sim-cache.yml"
+      - "!.github/workflows/magpie-compat.yml"
   workflow_dispatch:
     inputs:
       magpie_ref:

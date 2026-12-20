@@ -6,7 +6,7 @@ import MagpieRemoteCore
 extension LiveRemoteService {
     private func quotaClient(_ host: HostProfile, _ gatewayKey: String?) throws -> GatewayClient {
         guard let gatewayKey, !gatewayKey.isEmpty else { throw MagpieError.missingKey(.gatewayKey) }
-        return GatewayClient(baseURL: host.gatewayURL, key: gatewayKey)
+        return GatewayClient(host: host, key: gatewayKey)
     }
 
     func quotaSnapshot(host: HostProfile, gatewayKey: String?) async throws -> QuotaSnapshot {

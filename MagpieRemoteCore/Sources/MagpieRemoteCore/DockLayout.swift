@@ -9,6 +9,8 @@ public enum AppPage: String, CaseIterable, Identifiable, Hashable, Sendable {
     case keys, plugins, hostTools, web, hosts, about
     /// 「资源库」（官方 Library：指令、MCP 服务器、技能、Hooks、子代理、RTK）。放在最后，不改变旧版本保存的顺序。
     case library
+    /// 「脱敏」（官方 masking）：概览、记录、规则与沙盒预览（0.7.0 起原生页面，不再用网页兜底）。
+    case masking
 
     public var id: String { rawValue }
 
@@ -35,6 +37,7 @@ public enum AppPage: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .hosts: "主机"
         case .about: "关于"
         case .library: "资源库"
+        case .masking: "脱敏"
         }
     }
 
@@ -53,6 +56,7 @@ public enum AppPage: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .hosts: "切换、添加、编辑主机"
         case .about: "版本与更新日志"
         case .library: "指令、MCP 服务器、技能、Hooks、子代理"
+        case .masking: "脱敏概览、记录与规则"
         }
     }
 
@@ -70,6 +74,7 @@ public enum AppPage: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .hosts: "desktopcomputer"
         case .about: "info.circle"
         case .library: "books.vertical"
+        case .masking: "eye.slash"
         }
     }
 }

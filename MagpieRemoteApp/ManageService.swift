@@ -51,8 +51,8 @@ struct LiveManageService: ManageServing {
     let gateway: GatewayClient?
 
     init(host: HostProfile, webKey: String, issuerKey: String?) {
-        web = WebClient(baseURL: host.webURL, key: webKey)
-        gateway = issuerKey.flatMap { $0.isEmpty ? nil : GatewayClient(baseURL: host.gatewayURL, key: $0, timeout: 20) }
+        web = WebClient(host: host, key: webKey)
+        gateway = issuerKey.flatMap { $0.isEmpty ? nil : GatewayClient(host: host, key: $0, timeout: 20) }
     }
 
     func settings() async throws -> WebSettings { try await web.settings() }

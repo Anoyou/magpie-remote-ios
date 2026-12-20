@@ -14,7 +14,7 @@ protocol RemoteServing: UsageServing, Sendable {
 
 struct LiveRemoteService: RemoteServing {
     func testConnection(host: HostProfile, gatewayKey: String?) async throws -> ConnectionReport {
-        try await GatewayClient(baseURL: host.gatewayURL, key: gatewayKey).testConnection()
+        try await GatewayClient(host: host, key: gatewayKey).testConnection()
     }
 
     // TODO(spec): 以下接口的路径与 JSON 形状等 spec/ 契约确定后接入；在此之前页面显示「接入中」的空状态。
@@ -22,14 +22,14 @@ struct LiveRemoteService: RemoteServing {
 
     func chatModels(host: HostProfile, gatewayKey: String?) async throws -> ModelCatalog {
         guard let gatewayKey, !gatewayKey.isEmpty else { throw MagpieError.missingKey(.gatewayKey) }
-        return try await GatewayClient(baseURL: host.gatewayURL, key: gatewayKey).chatModels()
+        return try await GatewayClient(host: host, key: gatewayKey).chatModels()
     }
 
     func chatStream(host: HostProfile, gatewayKey: String?, request: ChatCompletionRequest, sessionID: UUID) -> AsyncThrowingStream<ChatStreamEvent, any Error> {
         guard let gatewayKey, !gatewayKey.isEmpty else {
             return AsyncThrowingStream { $0.finish(throwing: MagpieError.missingKey(.gatewayKey)) }
         }
-        return GatewayClient(baseURL: host.gatewayURL, key: gatewayKey).chatStream(request, sessionID: sessionID)
+        return GatewayClient(host: host, key: gatewayKey).chatStream(request, sessionID: sessionID)
     }
 }
 

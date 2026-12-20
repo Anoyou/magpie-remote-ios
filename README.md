@@ -53,7 +53,10 @@ App 里「更多 › 配置引导」有同样的图文说明。
 - UI 测试使用 fixture 模式：启动参数 `--ui-testing`（或环境变量 `MAGPIE_REMOTE_FIXTURE=1`），不需要真实主机；`--fixture-empty` 模拟没有主机，`--fixture-offline` 模拟连不上。
 - 工程文件：`project.yml` 是 XcodeGen 定义，同时提交生成后的 `MagpieRemote.xcodeproj`。新增 / 删除源文件后运行 `python3 scripts/sync-xcodeproj.py`（或 `xcodegen generate`）；`python3 scripts/check-xcodeproj-sources.py` 校验。
 - 版本：`MARKETING_VERSION` 在 `project.yml` 与工程里同步修改，`CHANGELOG.md` 最新版本段落必须一致；build 号由 CI 用 `MAGPIE_REMOTE_BUILD_NUMBER`（工作流 run_number）注入。
-- 接口契约：额度、用量、对话、密钥管理接口的确切 JSON 形状正在整理，代码里以 `TODO(spec)` 标出；`contract.yml` / `magpie-compat.yml` 将用真实 magpie 校验。
+- 接口契约：`contract/` 用真实 magpie 校验网关与 Web 接口；`contract.yml`（每个 PR）与 `magpie-compat.yml`（每周）执行。
+- 上游跟进：`python3 scripts/magpie_upstream.py` 对比 `MagpieCompatibility.testedHostVersion` 与 yetone/magpie 最新发布；`--bump <tag>` 改已验证版本。每周契约通过但 App 落后时，工作流会开 / 更新跟进 issue。
+- 连接安全：主机设置里可以导入 magpie 签发的 mTLS 客户端证书（`client.pem` / `client-key.pem` / `ca.pem`，存本机钥匙串）；装了证书的主机用带客户端证书和该 CA 信任锚的 `URLSession`（见 `HostTLSSessions`）。
+- 脱敏：「脱敏」是原生页面（`AppPage.masking`），概览、记录、规则与沙盒预览走 `/api/masking/*`，不再走网页兜底。
 
 ## 许可
 

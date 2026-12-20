@@ -1,0 +1,38 @@
+{
+  "records": [
+    {
+      "key": "1766300000123-7",
+      "t": "2026-12-21T09:12:44Z",
+      "route": 12,
+      "what": "chat",
+      "agent": "claude",
+      "session": "2f7a1c",
+      "provider": "relay-one",
+      "model": "claude-sonnet-4-6",
+      "n": 3,
+      "values": [
+        {"p": "<api_key:1>", "k": "API_KEY", "b": "rule", "h": "sk-a", "l": 51, "n": 2, "a": "mask", "known": true},
+        {"p": "<email:2>", "k": "EMAIL", "b": "yours", "h": "an", "l": 21, "n": 1, "a": "block", "img": true}
+      ],
+      "hits": ["<email:2>"],
+      "blocked": false,
+      "took": 812,
+      "snips": {"/messages/0/content": "我的密钥是 <api_key:1>"},
+      "back": {"<api_key:1>": 2},
+      "restarted": false,
+      "unread": 1
+    },
+    {
+      "key": "1766290000456-1",
+      "t": "2026-12-21T08:55:02Z",
+      "n": 0,
+      "blocked": true,
+      "values": [],
+      "hits": [],
+      "back": {},
+      "snips": {}
+    }
+  ],
+  "more": true,
+  "unknown": true
+}

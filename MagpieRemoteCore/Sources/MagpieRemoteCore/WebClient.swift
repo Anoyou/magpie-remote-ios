@@ -21,6 +21,11 @@ public struct WebClient: Sendable {
         self.timeout = timeout
     }
 
+    /// 用主机配置构造：Web 地址 + 该主机的会话（装了 mTLS 客户端证书时自动出示）。
+    public init(host: HostProfile, key: String, timeout: TimeInterval = 20) {
+        self.init(baseURL: host.webURL, key: key, session: HostTLSSessions.session(for: host.id), timeout: timeout)
+    }
+
     /// 网页正在监听的端口（Cookie 名字里用的就是它）。
     public var port: Int {
         if let port = baseURL.port { return port }
@@ -168,8 +173,8 @@ public enum MagpieWebPage: String, CaseIterable, Identifiable, Sendable {
     /// 资源库：原生页面里只在 Mac 上才有意义的操作（选文件夹、OAuth 登录等）在这里兜底。
     case library
 
-    /// 「在网页中打开」列出的页面（资源库有原生页面，不在其中）。
-    public static let fallbacks: [MagpieWebPage] = [.accounts, .backup, .masking]
+    /// 「在网页中打开」列出的页面（资源库与脱敏有原生页面，不在其中）。
+    public static let fallbacks: [MagpieWebPage] = [.accounts, .backup]
 
     public var id: String { rawValue }
 

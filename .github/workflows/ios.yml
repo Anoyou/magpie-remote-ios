@@ -80,6 +80,7 @@ jobs:
           python3 scripts/check-privacy.py
           python3 scripts/check-xcodeproj-sources.py
           python3 scripts/check-ios-version.py
+          python3 scripts/magpie_upstream.py --selftest
 
       - name: 改动判定
         id: changes

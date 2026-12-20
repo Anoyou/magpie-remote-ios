@@ -1,0 +1,40 @@
+{
+  "days": [
+    {"day": "2026-12-19", "requests": 12, "n": 20, "distinct": 5},
+    {"day": "2026-12-20", "requests": 9, "n": 14, "distinct": 4},
+    {"day": "2026-12-21", "requests": 21, "n": 37, "distinct": 9}
+  ],
+  "requests": 42,
+  "n": 71,
+  "distinct": 11,
+  "warned": 2,
+  "blocked": 1,
+  "putBack": 68,
+  "notPutBack": 3,
+  "unread": 4,
+  "hours": [0, 0, 1, 2, 0, 0, 5, 12, 9, 3, 0, 0, 0, 0, 2, 7, 11, 8, 4, 1, 0, 0, 0, 6],
+  "kinds": [
+    {"name": "API_KEY", "n": 40, "distinct": 6},
+    {"name": "EMAIL", "n": 31, "distinct": 5}
+  ],
+  "by": {"rule": 52, "yours": 4, "word": 3, "model": 9, "known": 3},
+  "agents": [
+    {"name": "claude", "n": 48},
+    {"name": "codex", "n": 23}
+  ],
+  "providers": [
+    {"name": "deepseek", "n": 44},
+    {"name": "relay-one", "n": 27}
+  ],
+  "values": [
+    {"p": "<api_key:1>", "kind": "API_KEY", "by": "rule", "head": "sk-a", "len": 51, "n": 18, "requests": 7,
+     "last": "2026-12-21T09:12:44Z"},
+    {"p": "<email:2>", "kind": "EMAIL", "by": "rule", "head": "an", "len": 21, "n": 12, "requests": 5,
+     "last": "2026-12-20T22:01:03Z"}
+  ],
+  "checked": [
+    {"name": "claude", "looked": 30, "masked": 48, "whole": 1, "rules": 7},
+    {"name": "codex", "looked": 12, "masked": 23}
+  ],
+  "since": "2026-12-01T00:00:00Z"
+}

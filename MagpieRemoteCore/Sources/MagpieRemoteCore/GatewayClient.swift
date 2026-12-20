@@ -45,6 +45,11 @@ public struct GatewayClient: Sendable {
         self.timeout = timeout
     }
 
+    /// 用主机配置构造：网关地址 + 该主机的会话（装了 mTLS 客户端证书时自动出示）。
+    public init(host: HostProfile, key: String?, timeout: TimeInterval = 10) {
+        self.init(baseURL: host.gatewayURL, key: key, session: HostTLSSessions.session(for: host.id), timeout: timeout)
+    }
+
     public func makeRequest(_ path: String, method: String = "GET", query: [URLQueryItem] = [], body: Data? = nil) throws -> URLRequest {
         guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else { throw MagpieError.invalidURL }
         let prefix = components.path.hasSuffix("/") ? String(components.path.dropLast()) : components.path
