@@ -153,7 +153,16 @@ jobs:
           swift build --package-path MagpieRemoteCore --build-tests
 
       - name: MagpieRemoteCore 单元测试
-        run: swift test --package-path MagpieRemoteCore --skip-build --parallel
+        run: |
+          set -o pipefail
+          # Linux 上并行跑 URLSession 的 async 接口时，FoundationNetworking 偶尔在 TaskRegistry 里
+          # 崩溃（「Trying to access a behaviour for a task that is not in the registry」，
+          # 测试进程 signal 4）——和被测代码无关。遇到这种崩溃重跑一次整批测试。
+          if swift test --package-path MagpieRemoteCore --skip-build --parallel; then
+            exit 0
+          fi
+          echo "::warning::Core 单元测试第一次没通过，重跑一次（可能是 Linux FoundationNetworking 的已知竞态崩溃）"
+          swift test --package-path MagpieRemoteCore --skip-build --parallel
 
   build:
     name: 编译与打包
