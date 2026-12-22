@@ -154,7 +154,7 @@ jobs:
 
       - name: MagpieRemoteCore 单元测试
         run: |
-          set -o pipefail
+          # Ubuntu 容器里默认 shell 是 dash：不用 bash 的选项（set -o pipefail）。
           # Linux 上并行跑 URLSession 的 async 接口时，FoundationNetworking 偶尔在 TaskRegistry 里
           # 崩溃（「Trying to access a behaviour for a task that is not in the registry」，
           # 测试进程 signal 4）——和被测代码无关。遇到这种崩溃重跑一次整批测试。
