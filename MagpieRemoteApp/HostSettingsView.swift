@@ -22,7 +22,9 @@ struct HostSettingsView: View {
 /// 主机列表本身：「更多 › 当前主机」推入的就是它（切换主机的唯一入口），也用在弹出的「主机」设置里。
 struct HostListContent: View {
     @Environment(AppModel.self) private var model
+    @Environment(ManageStore.self) private var store
     @State private var editing: HostEditorTarget?
+    @State private var reconnecting = false
 
     var body: some View {
         List {
@@ -49,6 +51,21 @@ struct HostListContent: View {
                 } footer: {
                     Text("点一下切换当前主机；左滑可删除，删除时会一并清除这台主机保存在本机钥匙串里的密钥。")
                 }
+
+                Section {
+                    Button {
+                        Task { await reconnect() }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Label("重新连接", systemImage: "arrow.clockwise")
+                            if reconnecting { Spacer(); ProgressView() }
+                        }
+                    }
+                    .disabled(reconnecting)
+                    .accessibilityIdentifier("hosts.reconnect")
+                } footer: {
+                    Text("重新测试当前主机的连接，并重新读取各管理页的数据（主机上的 magpie 更新或改过设置之后点这里）。")
+                }
             }
 
             Section {
@@ -71,6 +88,14 @@ struct HostListContent: View {
         .navigationDestination(item: $editing) { target in
             HostEditorView(target: target)
         }
+    }
+
+    /// 重新测连接，并让各管理页重新读取（ManageStore 只在主机 / 密钥变了时自己重读）。
+    private func reconnect() async {
+        reconnecting = true
+        defer { reconnecting = false }
+        await model.reconnect()
+        await store.refresh()
     }
 }
 

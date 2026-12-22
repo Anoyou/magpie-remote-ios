@@ -106,6 +106,15 @@ final class HostToolsUITests: XCTestCase {
         wait(summary, contains: "Privacy Filter")
     }
 
+    /// 「主机」页的「重新连接」：点一下重新测当前主机并重读数据，主机列表仍在。
+    func testHostsPageReconnect() {
+        let app = launch(open: "manage.hosts", title: "主机")
+        let button = element(id: "hosts.reconnect", in: app)
+        XCTAssertTrue(button.appears(timeout: 10), "「主机」页没有「重新连接」按钮")
+        button.tap()
+        XCTAssertTrue(element(id: "hosts.row", in: app).appears(timeout: 15), "重新连接后主机列表不见了")
+    }
+
     private func wait(_ element: XCUIElement, contains text: String, timeout: TimeInterval = 15) {
         XCTAssertTrue(element.hasLabel(containing: text, within: timeout), "\(timeout) 秒内没有出现「\(text)」")
     }

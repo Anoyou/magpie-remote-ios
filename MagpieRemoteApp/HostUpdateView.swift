@@ -132,6 +132,8 @@ final class HostUpdateModel {
 
 /// 「管理 › 主机更新」：主机上 magpie 的当前版本、最新版本、中文更新说明，以及下载 / 重启安装。
 struct HostUpdateView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(ManageStore.self) private var store
     @State private var model: HostUpdateModel
     @State private var confirming: HostUpdateAction?
     @State private var confirmNow = false
@@ -159,6 +161,14 @@ struct HostUpdateView: View {
         .refreshable { await model.load(fresh: true) }
         .task { await model.load(fresh: true) }
         .task(id: model.status?.isWorking == true && !model.isRestarting) { await model.poll() }
+        // 主机重启回来、版本确认之后：连接状态和其它管理页的数据也一起对上（它们不会自己重读）。
+        .onChange(of: model.restart) { _, new in
+            guard case .done = new else { return }
+            Task {
+                await app.reconnect()
+                await store.refresh()
+            }
+        }
         .confirmationDialog(confirmTitle, isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
                             titleVisibility: .visible) {
             if let action = confirming {
