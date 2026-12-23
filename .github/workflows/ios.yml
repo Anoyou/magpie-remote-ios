@@ -303,7 +303,7 @@ jobs:
     # 与「编译与打包」同时开始：先启动模拟器（冷启动后几分钟后台服务很忙，正好和编译重叠），再等测试产物。
     if: needs.plan.outputs.skip != 'true' && needs.plan.outputs.ios == 'true'
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -383,7 +383,8 @@ jobs:
       - name: UI 测试（fixture 模式）
         # 等模拟器启动完 → 用本片最短的用例预热（通过即算通过）→ 跑本片其余用例，失败的只重跑一次。细节见 scripts/ci-ui-tests.sh。
         # 步骤级超时：卡住时本步失败，后面的结果包上传照常进行（整个 job 超时会连日志都丢掉）。
-        timeout-minutes: 30
+        # 30 分钟在慢 runner 上会把「用例全过、只是慢」的一轮也杀掉（12-23 第 3 片 20/20 通过但超时），放宽到 45。
+        timeout-minutes: 45
         env:
           UI_JOB_INDEX: ${{ matrix.shard }}
         run: bash scripts/ci-ui-tests.sh "$RUNNER_TEMP/sim-udids.txt"
