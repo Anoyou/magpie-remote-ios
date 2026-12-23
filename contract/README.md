@@ -24,9 +24,13 @@ kill $(cat /tmp/mfix/pids)
 ```
 
 CI：`.github/workflows/contract.yml`（每个 PR / main push，测 magpie 最新发布版，解析失败时回退到已验证的提交
-80af3b8 = v0.1.2438）与 `.github/workflows/magpie-compat.yml`（每周一 01:00 UTC，不兼容时开 issue）。
+207072b = v0.1.7134）与 `.github/workflows/magpie-compat.yml`（每周一 01:00 UTC，不兼容时开 issue）。
 
-## 实测得到的要点（v0.1.2438）
+## 实测得到的要点（v0.1.7134）
+
+- **共享调用不被告知路由**：带网关密钥或来自另一台机器的请求，响应里没有 `X-Magpie-Model` / `X-Magpie-Provider` / `X-Magpie-Resets-At` 等头（`routingUntold`）；`/v1/models` 也只回 `listedFields`（没有 `magpie_label`、`pricing` 等）。本机无密钥调用或 User-Agent 为 magpie 的请求不受影响。App 读这些字段的地方都是可选的。
+- **非法 `period` 现在被拒**：`/v1/magpie/usage?period=week` 返回 400 `invalid_request_error`（`param=period`），不再静默回退 30d；App 只发送 today / 7d / 30d / all。
+- **`rates.s` / `rates.f` 是对象**（`{"bin": 次数}`），不是数组：Go 的 `speedHist` 是带自定义 `MarshalJSON` 的切片，契约里按实际 JSON 记为 object。
 
 - **回环地址会绕过密钥与共享检查。** 从 127.0.0.1 调网关时不带密钥也能成功；测试必须带任一转发头
   （`X-Forwarded-For`、`Forwarded`、`X-Real-IP` …）才会被当作远程调用。`MAGPIE_TRUST_PROXY=1` 会关掉这一判定。

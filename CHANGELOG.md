@@ -19,6 +19,7 @@
 - 主机设置支持 mTLS 客户端证书：导入 magpie 签发的 `client.pem` / `client-key.pem` / `ca.pem` 三件套（存本机钥匙串），连接主机时出示客户端证书并信任该 CA。所有网关 / Web 接口（额度、用量、对话、管理、会话、插件、资源库）都用带证书的会话。
 - 上游跟进：`scripts/magpie_upstream.py` 对比 `testedHostVersion` 与 magpie 最新发布，`--bump <tag>` 改已验证版本；每周兼容性检查通过但 App 尚未跟上时自动开 / 更新跟进 issue。
 - 「主机」页新增「重新连接」：重新测试当前主机连接并让各管理页重读数据；「主机更新」重启回来确认版本后也会自动刷新连接状态与管理页数据。
+- 接口契约对齐 magpie v0.1.7134：网关与 web 契约按新源码重新生成（新增 me/limit/usage 等字段、补齐源码锚点），实时契约测试 13 组在 v0.1.7134 上全过；`testedHostVersion` 更新为 0.1.7134，契约回退提交同步。共享调用不再返回 `X-Magpie-*` 路由头与 `magpie_label` 等字段（`routingUntold`），App 侧按可选处理。
 
 ## [0.6.3] - 2026-11-02 · patch（修订版本） · 顶部分页器间距统一、卡片间距可选、路由卡片与 Agent 版本排版
 

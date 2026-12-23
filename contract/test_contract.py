@@ -244,8 +244,8 @@ def t_info(errs):
     status_is(r, 200, "application/json", errs, "GET /v1")
     errs += check_gateway_fields(("GET", "/v1"), r.json or {}, "GET /v1")
     expect((r.json or {}).get("name") == "magpie", "GET /v1: name 应为 magpie", errs)
-    want = ENV.get("MAGPIE_VERSION", "")
-    if want.startswith("v"):
+    want = ENV.get("MAGPIE_VERSION", "").lstrip("v")
+    if want:
         expect((r.json or {}).get("version") == want, f"GET /v1: version 应为 {want}，实际 {(r.json or {}).get('version')!r}", errs)
     r = call("gw-api-hello", "GET", GW + "/api/hello", KEY)
     status_is(r, 200, "application/json", errs, "GET /api/hello")
@@ -302,8 +302,9 @@ def t_chat(errs):
         for i, c in enumerate(chunks):
             errs += check_gateway_fields(key, c, f"chat 流式 {model} 事件#{i}")
         if model.startswith("group/"):
-            expect(r.headers.get("X-Magpie-Model", "").startswith("mock/"),
-                   f"group 流式：应带 X-Magpie-Model 响应头指明实际模型，实际 {r.headers.get('X-Magpie-Model')!r}", errs)
+            # 共享调用（带网关密钥）不再告知路由：routingUntold 会把 X-Magpie-* 头去掉
+            expect("X-Magpie-Model" not in r.headers,
+                   f"group 流式：共享调用不应带 X-Magpie-Model 响应头，实际 {r.headers.get('X-Magpie-Model')!r}", errs)
     r = call("err-readonly-chat", "POST", GW + "/v1/chat/completions", RO, body={"model": "mock/mock-gpt-1", "messages": msgs})
     error_envelope(r, 403, "permission_error", errs, "只读密钥 chat", "gateway_key_read_only")
 
@@ -327,7 +328,9 @@ def t_usage(errs):
         expect((r.json or {}).get("period") == period, f"usage {period}: period 应回显 {period}", errs)
     expect(((r.json or {}).get("calls") or 0) >= 1, "usage all: 种子调用后 calls 应 ≥ 1", errs)
     r = call("gw-usage-week", "GET", GW + "/v1/magpie/usage?period=week", KEY)
-    expect((r.json or {}).get("period") == "30d", f"usage period=week 应回退为 30d（App 只应发送 today/7d/30d/all），实际 {(r.json or {}).get('period')!r}", errs)
+    e = (r.json or {}).get("error") or {}
+    expect(r.status == 400 and e.get("type") == "invalid_request_error" and e.get("param") == "period",
+           f"usage period=week 应被拒（400 invalid_request_error, param=period；App 只应发送 today/7d/30d/all），实际 {r.status} {e}", errs)
     r = call("gw-usage-readonly", "GET", GW + "/v1/magpie/usage?period=today", RO)
     status_is(r, 200, "application/json", errs, "只读密钥 GET /v1/magpie/usage")
     rk = ("GET", "/v1/magpie/usage/requests")
@@ -428,9 +431,9 @@ def t_web(errs):
         status_is(r, 200, "application/json", errs, f"web GET {path}")
         errs += check_web_fields(("GET", route), r.json or {}, f"web GET {path}")
         if path == "/api/settings":
-            want = ENV.get("MAGPIE_VERSION", "")
-            if want.startswith("v"):
-                expect((r.json or {}).get("version") == want, f"web /api/settings: version 应为 {want}", errs)
+            want = ENV.get("MAGPIE_VERSION", "").lstrip("v")
+            if want:
+                expect((r.json or {}).get("version") == want, f"web /api/settings: version 应为 {want}，实际 {(r.json or {}).get('version')!r}", errs)
             expect((r.json or {}).get("lan") is True, "web /api/settings: 共享已开启，lan 应为 true", errs)
         if path == "/api/state":
             ids = [a.get("id") for a in (r.json or {}).get("agents") or []]
