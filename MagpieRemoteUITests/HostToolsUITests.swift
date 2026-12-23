@@ -36,7 +36,7 @@ final class HostToolsUITests: XCTestCase {
     /// 发现新版本：显示版本、未验证提示、中文说明；下载需要确认，下载完变成「重启并安装」，重启后回到最新版。
     func testHostUpdateDownloadAndRestart() {
         let app = launch(open: "manage.update", title: "主机更新")
-        XCTAssertTrue(element(containing: "v0.1.2450", in: app).appears(timeout: 10))
+        XCTAssertTrue(element(containing: "v0.1.7150", in: app).appears(timeout: 10))
         XCTAssertTrue(element(id: "update.compat", in: app).exists, "比已验证版本新时应提示")
         XCTAssertTrue(element(containing: "用量页可以按密钥筛选", in: app).appears(timeout: 10), "应显示中文更新说明")
 
@@ -55,7 +55,7 @@ final class HostToolsUITests: XCTestCase {
         confirmRestart.tap()
 
         XCTAssertTrue(element(id: "update.done", in: app).appears(timeout: 20), "主机回来后应显示已更新")
-        XCTAssertTrue(element(containing: "已更新到 v0.1.2450", in: app).exists)
+        XCTAssertTrue(element(containing: "已更新到 v0.1.7150", in: app).exists)
     }
 
     /// 调优：显示建议与说明；全部应用需要确认，之后显示「已在使用」并可撤销。
