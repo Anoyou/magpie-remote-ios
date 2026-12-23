@@ -246,7 +246,9 @@ def t_info(errs):
     expect((r.json or {}).get("name") == "magpie", "GET /v1: name 应为 magpie", errs)
     want = ENV.get("MAGPIE_VERSION", "").lstrip("v")
     if want:
-        expect((r.json or {}).get("version") == want, f"GET /v1: version 应为 {want}，实际 {(r.json or {}).get('version')!r}", errs)
+        # 版本号带不带 v 前缀取决于构建（0.1.7134 不带，0.1.7135 带）：两边都去掉再比
+        actual = str((r.json or {}).get("version") or "")
+        expect(actual.lstrip("v") == want, f"GET /v1: version 应为 {want}（可带 v 前缀），实际 {actual!r}", errs)
     r = call("gw-api-hello", "GET", GW + "/api/hello", KEY)
     status_is(r, 200, "application/json", errs, "GET /api/hello")
     errs += check_gateway_fields(("GET", "/api/hello"), r.json or {}, "GET /api/hello")
@@ -433,7 +435,8 @@ def t_web(errs):
         if path == "/api/settings":
             want = ENV.get("MAGPIE_VERSION", "").lstrip("v")
             if want:
-                expect((r.json or {}).get("version") == want, f"web /api/settings: version 应为 {want}，实际 {(r.json or {}).get('version')!r}", errs)
+                actual = str((r.json or {}).get("version") or "")
+                expect(actual.lstrip("v") == want, f"web /api/settings: version 应为 {want}（可带 v 前缀），实际 {actual!r}", errs)
             expect((r.json or {}).get("lan") is True, "web /api/settings: 共享已开启，lan 应为 true", errs)
         if path == "/api/state":
             ids = [a.get("id") for a in (r.json or {}).get("agents") or []]
