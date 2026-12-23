@@ -31,7 +31,11 @@ def flat(node, prefix):
     if node.get("type") == "object" and "properties" in node:
         for k, v in node["properties"].items():
             p = f"{prefix}.{k}" if prefix else k
-            out.append({"path": p, "type": v.get("type"), "required": not (v.get("omitempty") or v.get("omitzero")),
+            typ = v.get("type")
+            # speedHist is a []histCount, but its MarshalJSON writes an object {"bin": count}
+            if p == "rates.s" or p == "rates.f" or p.endswith(".rates.s") or p.endswith(".rates.f"):
+                typ = "object"
+            out.append({"path": p, "type": typ, "required": not (v.get("omitempty") or v.get("omitzero")),
                         "nullable": bool(v.get("nullable")), "go": v.get("go")})
             out += flat(v, p)
     if node.get("items"):
@@ -73,7 +77,7 @@ MODEL = ["id:string", "object:string", "type:string", "created:integer", "create
          "pricing:object?", "pricing.prompt:string", "pricing.completion:string", "pricing.input_cache_read:string?",
          "pricing.input_cache_write:string?"]
 MODEL_CORE = {"id", "owned_by", "display_name", "reasoning", "reasoning_levels", "context_window", "max_output_tokens",
-              "native_endpoints", "modalities.input", "pricing.prompt", "pricing.completion", "magpie_label"}
+              "native_endpoints", "modalities.input", "pricing.prompt", "pricing.completion"}
 TOT_CORE = {"calls", "errors", "input", "output", "cache_read", "cache_write", "reasoning", "cost", "unpriced",
             "timed", "ttft_ms", "decode_ms", "decode_out"}
 
@@ -114,22 +118,24 @@ route("GET", "/v1/models?format=", "full or held key (read-only 403)", GW + "gat
        (GW + "gateway.go", 'm["context_window"], m["context_length"], m["max_input_tokens"] = e.Context, e.Context, e.Context'),
        (GW + "gateway.go", 'm["max_output_tokens"] = out'), (GW + "gateway.go", 'm["native_endpoints"] = native'),
        (GW + "gateway.go", 'm["modalities"] = mod'), (GW + "gateway.go", 'm["supported_parameters"] = params'),
-       (GW + "gateway.go", 'm["magpie_label"] = labels[i]'), (GW + "gateway.go", 'm["pricing"] = catalog.OpenRouterPricing(pr)'),
+       (GW + "gateway.go", 'm["magpie_label"] = label'), (GW + "gateway.go", 'm["pricing"] = catalog.OpenRouterPricing(pr)'),
        (GW + "gateway.go", 'out := map[string]any{"object": "list", "data": data, "has_more": false}'),
        (GW + "gateway.go", 'out["first_id"], out["last_id"] = data[0]["id"], data[len(data)-1]["id"]'),
        ("internal/catalog/openrouter.go", 'out := map[string]string{"prompt": PerToken(pr.Input), "completion": PerToken(pr.Output)}'),
        ("internal/provider/group.go", 'const GroupPrefix = "group/"')],
       manual(["object:string", "data:array", "has_more:boolean", "first_id:string?", "last_id:string?"], core={"data"})
-      + prefixed(manual(MODEL + ["magpie_label:string"], core=MODEL_CORE), "data[]."),
-      notes="routing groups: id starts 'group/' or 'auto/', no native_endpoints, magpie_label ends '· routing group'")
+      + prefixed(manual(MODEL + ["magpie_label:string?"], core=MODEL_CORE), "data[]."),
+      notes="routing groups: id starts 'group/' or 'auto/', no native_endpoints, magpie_label ends '· routing group'. "
+            "A shared caller (gateway key, another computer) gets listedFields only (models_told.go): "
+            "magpie_label, pricing, native_endpoints, modalities, service_tiers are left out")
 route("GET", "/v1/models/{id}", "full or held key", GW + "gateway.go:1369",
       [(GW + "gateway.go", 'writeError(w, provider.Chat, 404, "unknown model "+id)')], manual(MODEL, core=MODEL_CORE))
 CHAT_USAGE = ["usage.prompt_tokens:integer", "usage.completion_tokens:integer", "usage.total_tokens:integer",
               "usage.prompt_tokens_details.cached_tokens:integer?", "usage.prompt_tokens_details.cache_write_tokens:integer?",
               "usage.completion_tokens_details.reasoning_tokens:integer?"]
 route("POST", "/v1/chat/completions", "full or held key", GW + "chat.go:1540",
-      [(GW + "chat.go", '"model": e.model, "choices": choices, "usage": usage})'),
-       (GW + "chat.go", 'e.chunk(map[string]any{"reasoning_content": ev.Text}, nil, nil)'),
+      [(GW + "chat.go", '"model": e.w.modelName(e.model), "choices": choices, "usage": usage})'),
+       (GW + "chat.go", 'e.deltaChunk(`{"reasoning_content":`, ev.Text, -1)'),
        (GW + "chat.go", 'e.w.event("", "[DONE]")'),
        (GW + "chat.go", 'case "image_url":'),
        (GW + "chat.go", '"prompt_tokens_details":     map[string]any{"cached_tokens": u.CacheRead, "cache_write_tokens": u.CacheWrite},'),
@@ -145,6 +151,7 @@ route("POST", "/v1/chat/completions", "full or held key", GW + "chat.go:1540",
                    "choices[].message.content", "usage.prompt_tokens", "usage.completion_tokens"}),
       content_type="text/event-stream (stream:true) | application/json",
       notes="SSE: 'data: <json>' events, no event: line; ': keepalive' comments; ends 'data: [DONE]' (or EOF after finish_reason on passthrough); mid-stream error = data:{error:{...}}")
+DELTA_EVENTS = {"response.output_text.delta", "response.reasoning_summary_text.delta", "response.function_call_arguments.delta"}
 RESP_EVENTS = ["response.created", "response.in_progress", "response.output_item.added", "response.output_item.done",
                "response.content_part.added", "response.content_part.done", "response.output_text.delta",
                "response.output_text.done", "response.reasoning_summary_part.added", "response.reasoning_summary_part.done",
@@ -152,7 +159,7 @@ RESP_EVENTS = ["response.created", "response.in_progress", "response.output_item
                "response.function_call_arguments.delta", "response.function_call_arguments.done",
                "response.completed", "response.incomplete", "response.failed"]
 route("POST", "/v1/responses", "full or held key", GW + "responses.go:2006",
-      [(GW + "responses.go", f'e.send("{ev}"') for ev in RESP_EVENTS if ev not in ("response.completed", "response.incomplete", "response.in_progress")]
+      [(GW + "responses.go", (f'e.deltaOf("{ev}"' if ev in DELTA_EVENTS else f'e.send("{ev}"')) for ev in RESP_EVENTS if ev not in ("response.completed", "response.incomplete", "response.in_progress")]
       + [(GW + "responses.go", 'status, typ := "completed", "response.completed"'),
          (GW + "responses.go", 'status, typ = "incomplete", "response.incomplete"'),
          (GW + "responses.go", 'fields["sequence_number"] = e.seq'),
@@ -179,9 +186,10 @@ L_CORE = TOT_CORE | {"period", "offset", "total", "bucket", "rows"} | core_paths
     "t", "agent", "agentName", "provider", "providerName", "model", "req", "served", "in", "out", "cache_read", "cache_write",
     "reasoning", "ms", "ttft_ms", "status", "err", "ep", "session", "callerKeyId", "callerKeyLabel", "cost", "priced", "route_id"})
 route("GET", "/v1/magpie/usage/requests?period=&day=&failed=&retried=&model=&agent=&provider=&callerKey=&account=&purpose=&q=&route=&computer=&via=&offset=&limit=", "local or shared+key; held key gets own rows only", "internal/gateway/usage_api.go:66",
-      [("internal/usageapi/usageapi.go", 'return usage.Filter{Day: q.Get("day"), RouteID: id, Model: q.Get("model"), Agent: q.Get("agent"), Provider: q.Get("provider"), Purpose: q.Get("purpose"), Account: q.Get("account"), CallerKey: q.Get("callerKey"), Failed: q.Get("failed") == "1", Retried: q.Get("retried") == "1", Query: q.Get("q"), Computer: q.Get("computer"), Through: viaOf(q.Get("via"))}'),
+      [(GW + "usage_api.go", 'asked, bad := usageapi.ReadRequestsQuery(r.URL)'),
+       ("internal/usageapi/params.go", 'return usage.Filter{Agent: AgentPicks(picksParam(q, "agent")), Model: canonicalPicks(picksParam(q, "model")), Provider: picksParam(q, "provider"),'),
        ("internal/usage/request_page.go", "limit = min(limit, 500)"), ("internal/usage/request_page.go", "limit = 100"),
-       ("internal/gateway/usage_api.go", 'offset, _ := strconv.Atoi(q.Get("offset"))')],
+       ("internal/usageapi/params.go", 'if out.Offset, err = countParam(q, "offset"); err != nil {')],
       [dict(f, core=f["path"] in L_CORE) for f in flat(schema["usageapi.Ledger"], "")], schema_root="usageapi.Ledger",
       notes="query: period, day, failed=1, retried=1, model, agent, provider, callerKey, account, purpose, q, route, computer, via, offset, limit(<=500, default 100)")
 Q_CORE = {"data", "data[].provider", "data[].name", "data[].kind", "data[].plan", "data[].user", "data[].windows",
@@ -190,7 +198,7 @@ Q_CORE = {"data", "data[].provider", "data[].name", "data[].kind", "data[].plan"
 wrap = manual(["object:string", "data:array|null"], core={"data"})
 held_anchor = ("internal/provider/remote_quotas.go", 'const KeyHeldCode = "gateway_key_held"')
 route("GET", "/v1/magpie/quotas?kept=", "local or shared+key; held key 403 gateway_key_held (unless Quotas option)", GW + "gateway.go:945",
-      [held_anchor, (GW + "gateway.go", 'if r.URL.Query().Get("kept") == "1" {')],
+      [held_anchor, (GW + "gateway.go", 'if q := r.URL.Query(); q.Get("kept") == "1" {')],
       wrap + [dict(f, core=f["path"] in Q_CORE) for f in flat(schema["provider.Quota"], "data[]")], schema_root="provider.Quota",
       notes="?kept=1 = cached, no vendor asked")
 C_CORE = {"data", "data[].provider", "data[].name", "data[].icon", "data[].kind", "data[].plan", "data[].user",
@@ -203,7 +211,7 @@ route("GET", "/v1/magpie/quotas/cards", "as /quotas", GW + "gateway.go:985",
 route("POST", "/v1/magpie/quotas/refresh?provider=&user=", "as /quotas; read-only 403", GW + "gateway.go:1011",
       [(GW + "gateway.go", "const remoteRefreshGap = 30 * time.Second"),
        ("internal/provider/remote_quotas.go", 'const RemoteRefreshPath = "/v1/magpie/quotas/refresh"'),
-       (GW + "gateway.go", 'writeError(w, provider.Chat, http.StatusBadRequest, "this magpie reads only its own cards again")')],
+       (GW + "gateway.go", 'writeError(w, provider.Chat, http.StatusBadRequest, "this magpie reads again only the cards it tells")')],
       cards_fields, schema_root="provider.SubscriptionQuota",
       notes="no body; throttled (<30s per provider|user) -> same 200 cached cards, no error")
 route("GET", "/v1/magpie/quotas/history?days=&provider=&user=", "as /quotas", GW + "gateway.go:969",
@@ -214,7 +222,7 @@ S_CORE = {"period", "days", "hours", "start", "reset", "calls", "tokens", "cost"
 status_f = lambda pre: [dict(f, core=f["path"][len(pre):].lstrip(".") in S_CORE) for f in flat(schema["budget.Status"], pre)]
 route("GET", "/v1/magpie/limit", "any key", GW + "key_limit.go:119",
       [(GW + "key_limit.go", 'out := map[string]any{"limited": false, "key": who.KeyName}'),
-       (GW + "key_limit.go", 'out["issuerLimits"] = budget.All('), (GW + "key_limit.go", 'out["expires"] = who.Expires'),
+       (GW + "key_limit.go", 'out["issuerLimits"] = issuerLimits'), (GW + "key_limit.go", 'out["expires"] = who.Expires'),
        (GW + "key_limit.go", 'out["limited"], out["limit"], out["limits"] = true, budget.Binding(all), all')],
       manual(["limited:boolean", "key:string", "expires:string(RFC3339 date-time)?", "issuerLimits:array?", "limit:object?", "limits:array?"],
              core={"limited", "key", "expires", "limit", "limits"})
@@ -229,7 +237,7 @@ route("GET", "/v1/magpie/me", "any enabled key", GW + "key_page.go:60",
              core={"name", "readOnly", "version", "usage{}.calls", "usage{}.cost", "models[].id", "models[].label"}) + status_f("limits[]"))
 A_CORE = {"active", "active[].id", "active[].agent", "active[].model", "active[].provider", "active[].started", "active[].ms", "active[].phase"}
 route("GET", "/v1/magpie/concurrency", "local or shared+key; held key 403", GW + "concurrency.go:251",
-      [(GW + "concurrency.go", 'writeJSON(w, 200, map[string]any{"object": "concurrency", "data": lanes, "requests": b.Requests, "waiting": waiting, "tools": b.Tools, "active": s.Active()})')],
+      [(GW + "concurrency.go", 'writeJSON(w, 200, map[string]any{"object": "concurrency", "data": lanes, "requests": b.Requests, "keys": keys, "waiting": waiting, "tools": b.Tools, "active": s.Active()})')],
       manual(["object:string", "data:object", "requests:integer", "waiting:integer", "tools:integer", "active:array"],
              core={"requests", "waiting", "tools", "active"})
       + [dict(f, core=True) for f in flat(schema["gateway.Lane"], "data{}")]
@@ -252,10 +260,11 @@ route("DELETE", "/v1/magpie/keys/{id}", "issuer key", GW + "issue_keys.go:122",
 route("*", "(error envelope)", "-", GW + "gateway.go:8253",
       [(GW + "gateway.go", 'v = map[string]any{"error": map[string]any{"message": msg, "type": typ, "code": code, "param": param}}'),
        (GW + "usage_api.go", 'writeJSON(w, http.StatusForbidden, map[string]any{"error": map[string]any{"message": msg, "type": "permission_error", "code": provider.KeyHeldCode}})'),
-       (GW + "readonly.go", 'const ReadOnlyCode = "gateway_key_read_only"'),
+       (GW + "readonly.go", 'const ReadOnlyCode = provider.KeyReadOnlyCode'),
+       ("internal/provider/remote_quotas.go", 'const KeyReadOnlyCode = "gateway_key_read_only"'),
        (GW + "lan.go", "http.Error(w, \"magpie isn't shared on the local network\", http.StatusForbidden)"),
        (GW + "lan.go", 'return "no API key was sent: send a magpie gateway key as Authorization: Bearer <key> (or x-api-key)"'),
-       (GW + "lan.go", 'return which + " is not an enabled magpie gateway key: it is disabled, removed or mistyped"'),
+       (GW + "lan.go", 'return which + " is not an enabled magpie gateway key: it is disabled, removed or mistyped (the magpie answering lists its keys under Gateway → Gateway keys)"'),
        (GW + "key_models.go", "return fmt.Sprintf(\"The gateway key %q may not use %s; it may use %s. Change the key's models in magpie's Gateway page, or use a model it has.\",")],
       ERR, notes="codes: gateway_key_held, gateway_key_read_only; not-shared 403 is text/plain")
 

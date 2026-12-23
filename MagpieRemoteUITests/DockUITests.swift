@@ -19,9 +19,28 @@ final class DockUITests: XCTestCase {
         app.swipeUp(until: element, max: attempts)
     }
 
-    /// 往回滑到列表顶部附近，直到元素可点（列表懒加载，滑走的行不在无障碍树里）。
+    /// 元素中心是否落在导航栏下面、底栏上面的可见区域里。
+    /// 列表还在惯性滑行时 `isHittable` 可能还是 true，转眼元素就被带走，所以看实际的 frame。
+    private func isOnScreen(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.exists, let frame = try? element.snapshot().frame, frame.height > 0 else { return false }
+        let window = app.windows.firstMatch.frame
+        let nav = app.navigationBars.firstMatch
+        let top = nav.exists && !nav.frame.isEmpty ? nav.frame.maxY : window.minY
+        let tabBar = app.tabBars.firstMatch
+        let bottom = tabBar.exists && !tabBar.frame.isEmpty ? tabBar.frame.minY : window.maxY
+        return frame.midY > top + 8 && frame.midY < bottom - 8
+    }
+
+    /// 往回滑到列表顶部附近，直到元素在可见区域里并停稳（列表懒加载，滑走的行不在无障碍树里）。
     private func scrollBack(to element: XCUIElement, in app: XCUIApplication, attempts: Int = 6) {
-        app.swipeDown(until: element, max: attempts)
+        for _ in 0..<attempts {
+            if isOnScreen(element, in: app) {
+                // 惯性可能还没停：稍等一下再确认，免得刚判完就被滑走。
+                RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+                if isOnScreen(element, in: app) { return }
+            }
+            app.swipeDown()
+        }
     }
 
     private func launchCustomize() -> XCUIApplication {
@@ -50,6 +69,7 @@ final class DockUITests: XCTestCase {
         let chat = element(id: "dock.candidate.chat", in: app)
         scrollBack(to: chat, in: app)
         XCTAssertTrue(chat.appears(timeout: 10), "「在『更多』里」没有列出对话")
+        XCTAssertTrue(isOnScreen(chat, in: app), "「对话」没有滚到可见区域里")
         chat.tap()
         let place = app.menuItem(id: "dock.place.0", label: "第 1 个位置（换下「主页」）")
         XCTAssertTrue(place.appears(timeout: 5), "没有出现「放进底栏」的位置选项")

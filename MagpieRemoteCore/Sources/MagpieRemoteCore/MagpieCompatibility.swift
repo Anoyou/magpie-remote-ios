@@ -35,15 +35,15 @@ public struct SemanticVersion: Comparable, CustomStringConvertible, Hashable, Se
 }
 
 public enum MagpieCompatibility {
-    /// App 支持的最低 magpie 版本。
-    /// v0.1.2438（提交 80af3b8）是接口契约（contract/gateway-contract.json、contract/web-contract.json）
-    /// 生成时所基于、并经实时契约测试验证过的版本；更早的版本未经验证。
+    /// App 支持的最低 magpie 版本（v0.1.2438 起；更早的版本未经验证）。
+    /// 接口契约（contract/gateway-contract.json、contract/web-contract.json）在 v0.1.7134（提交 207072bc）
+    /// 上重新生成，并经实时契约测试验证。
     /// contract.yml（每个 PR）与 magpie-compat.yml（每周）会对 magpie 最新发布版再跑一遍契约测试；
     /// 接口出现不兼容变化时，更新 MagpieRemoteCore 后再把这里与 `testedHostVersion` 一起调整。
     public static let minimumHostVersion = SemanticVersion(0, 1, 2438)
 
     /// 最近一次通过实时契约测试的 magpie 版本（仅作记录，不参与判断；无已知上限）。
-    public static let testedHostVersion = SemanticVersion(0, 1, 2438)
+    public static let testedHostVersion = SemanticVersion(0, 1, 7134)
 
     /// 主机报告的版本是否可用；无法解析时视为可用（不因版本号格式阻止使用），由接口层面的错误兜底。
     public static func check(hostVersion: String?) -> MagpieError? {

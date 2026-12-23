@@ -17,7 +17,8 @@ enum UsageWebServices {
     static func make(from service: (any ManageServing)?) -> (any UsageWebServing)? {
         if let live = service as? LiveManageService {
             // 第一次读会话文件、算上下文都可能要一会儿。
-            return LiveUsageWebService(web: WebClient(baseURL: live.web.baseURL, key: live.web.key, timeout: 60))
+            return LiveUsageWebService(web: WebClient(baseURL: live.web.baseURL, key: live.web.key,
+                                                      session: live.web.session, timeout: 60))
         }
         if service is FixtureManageService { return FixtureUsageWebService() }
         return nil

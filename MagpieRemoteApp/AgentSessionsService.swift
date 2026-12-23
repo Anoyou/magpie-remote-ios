@@ -21,7 +21,8 @@ enum AgentSessionsServices {
     static func make(from service: (any ManageServing)?) -> (any AgentSessionsServing)? {
         if let live = service as? LiveManageService {
             // 第一次读会话文件可能要很久；搜索在主机上最多读 8 秒。
-            return LiveAgentSessionsService(web: WebClient(baseURL: live.web.baseURL, key: live.web.key, timeout: 60))
+            return LiveAgentSessionsService(web: WebClient(baseURL: live.web.baseURL, key: live.web.key,
+                                                          session: live.web.session, timeout: 60))
         }
         if service is FixtureManageService { return FixtureAgentSessionsService.shared }
         return nil

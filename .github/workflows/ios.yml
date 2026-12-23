@@ -80,6 +80,7 @@ jobs:
           python3 scripts/check-privacy.py
           python3 scripts/check-xcodeproj-sources.py
           python3 scripts/check-ios-version.py
+          python3 scripts/magpie_upstream.py --selftest
 
       - name: 改动判定
         id: changes
@@ -152,7 +153,16 @@ jobs:
           swift build --package-path MagpieRemoteCore --build-tests
 
       - name: MagpieRemoteCore 单元测试
-        run: swift test --package-path MagpieRemoteCore --skip-build --parallel
+        run: |
+          # Ubuntu 容器里默认 shell 是 dash：不用 bash 的选项（set -o pipefail）。
+          # Linux 上并行跑 URLSession 的 async 接口时，FoundationNetworking 偶尔在 TaskRegistry 里
+          # 崩溃（「Trying to access a behaviour for a task that is not in the registry」，
+          # 测试进程 signal 4）——和被测代码无关。遇到这种崩溃重跑一次整批测试。
+          if swift test --package-path MagpieRemoteCore --skip-build --parallel; then
+            exit 0
+          fi
+          echo "::warning::Core 单元测试第一次没通过，重跑一次（可能是 Linux FoundationNetworking 的已知竞态崩溃）"
+          swift test --package-path MagpieRemoteCore --skip-build --parallel
 
   build:
     name: 编译与打包
@@ -232,10 +242,13 @@ jobs:
       - name: 上传测试产物（给各 UI 测试 job）
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ios-test-products-${{ github.run_id }}-${{ github.run_attempt }}
+          # 产物名不带 run_attempt：这样单独重跑被取消的 UI 测试分片（gh run rerun --failed）时，
+          # 上一次 attempt 里「编译与打包」留下的测试产物还能被找到；整轮重跑时用 overwrite 覆盖。
+          name: ios-test-products-${{ github.run_id }}
           path: ${{ runner.temp }}/products
           retention-days: 1
           compression-level: 0
+          overwrite: true
           if-no-files-found: error
 
       - name: 打包未签名 IPA（供 main push 同树复用）
@@ -293,7 +306,7 @@ jobs:
     # 与「编译与打包」同时开始：先启动模拟器（冷启动后几分钟后台服务很忙，正好和编译重叠），再等测试产物。
     if: needs.plan.outputs.skip != 'true' && needs.plan.outputs.ios == 'true'
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -335,7 +348,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          NAME: ios-test-products-${{ github.run_id }}-${{ github.run_attempt }}
+          NAME: ios-test-products-${{ github.run_id }}
         run: |
           set -euo pipefail
           api() { curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$REPO/$1"; }
@@ -373,7 +386,8 @@ jobs:
       - name: UI 测试（fixture 模式）
         # 等模拟器启动完 → 用本片最短的用例预热（通过即算通过）→ 跑本片其余用例，失败的只重跑一次。细节见 scripts/ci-ui-tests.sh。
         # 步骤级超时：卡住时本步失败，后面的结果包上传照常进行（整个 job 超时会连日志都丢掉）。
-        timeout-minutes: 30
+        # 30 分钟在慢 runner 上会把「用例全过、只是慢」的一轮也杀掉（12-23 第 3 片 20/20 通过但超时），放宽到 45。
+        timeout-minutes: 45
         env:
           UI_JOB_INDEX: ${{ matrix.shard }}
         run: bash scripts/ci-ui-tests.sh "$RUNNER_TEMP/sim-udids.txt"

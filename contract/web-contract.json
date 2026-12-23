@@ -1,5 +1,6 @@
 {
- "magpieCommit": "80af3b86",
+ "magpieCommit": "207072bc",
+ "magpieVersion": "v0.1.7134",
  "doc": "spec/web-api.md",
  "auth": {
   "query": "k",
@@ -404,7 +405,7 @@
    "note": "?days=1..30 (else 7)",
    "contains": [
     "days <= 0 || days > 30",
-    "for _, name := range []string{\"claude\", \"codex\"}"
+    "func adviseOf(by map[string][]tune.Call, days int, home string) tuneState {"
    ]
   },
   {
@@ -457,7 +458,7 @@
     ]
    },
    "contains": [
-    "agent.TuneUndo(\"\", in.Agent, in.Knob, in.Model)"
+    "return t.TuneUndo(in.Knob, in.Model)"
    ]
   },
   {
@@ -563,7 +564,7 @@
    ],
    "note": "model must be privacy-filter or astrlink-guard; score 0 = model default",
    "contains": [
-    "in.Model != pii.PrivacyFilter && in.Model != pii.AstrLinkGuard",
+    "if in.Model != \"\" && !slices.ContainsFunc(models(), func(m pii.Model) bool { return m.ID() == in.Model })",
     "in.Score >= pii.Floor && in.Score < 1",
     {
      "file": "internal/pii/pii.go",
@@ -597,12 +598,12 @@
      "agents[].fields[].key",
      "agents[].fields[].label",
      "agents[].fields[].value",
-     "agents[].fields[].options[].value",
-     "agents[].fields[].options[].label?",
-     "agents[].fields[].options[].note",
-     "agents[].fields[].options[].group?",
-     "agents[].fields[].options[].ref?",
-     "agents[].fields[].options[].context?",
+     "agents[].fields[].options[]?.value",
+     "agents[].fields[].options[]?.label?",
+     "agents[].fields[].options[]?.note",
+     "agents[].fields[].options[]?.group?",
+     "agents[].fields[].options[]?.ref?",
+     "agents[].fields[].options[]?.context?",
      "agents[].wired?",
      "agents[].models?.shown",
      "agents[].models?.listed",
@@ -977,7 +978,7 @@
    "note": "untagged struct; send exactly one of the fields",
    "contains": [
     "writeJSON(rw, map[string]any{\"models\": agentModelList(a), \"count\": modelCount(id), \"only\": only})",
-    "hidden = slices.DeleteFunc(slices.Clone(hidden), func(s string) bool { return used[s] })"
+    "hidden = slices.DeleteFunc(slices.Clone(hidden), func(s string) bool { return used[s] || keptID[s] || every[s] })"
    ]
   },
   {
@@ -1359,7 +1360,8 @@
     }
    ],
    "contains": [
-    "writeJSON(rw, map[string]any{\"results\": p.TestModels(ctx, req.Test)})",
+    "rs := p.TestModels(ctx, req.Test)",
+    "writeJSON(rw, map[string]any{\"results\": rs})",
     "testRuns.Store(req.Run, stop)",
     "rw.WriteHeader(http.StatusNoContent)"
    ]
@@ -1591,17 +1593,22 @@
    "anchor": "mux.HandleFunc(\"POST /api/groups/{action}\"",
    "actions": [
     "found",
+    "ofone",
     "skip",
     "save",
     "delete",
     "show",
+    "refind",
     "copy",
     "share",
-    "import",
     "template",
     "switch",
+    "pin",
     "arrange",
-    "pick"
+    "defaults",
+    "restore",
+    "pick",
+    "first"
    ],
    "fields": {
     "request": [
@@ -2474,7 +2481,7 @@
    ],
    "note": "the last 53 weeks, a day each, only days with calls listed",
    "contains": [
-    "usage.HeatmapOf(ledgerFilter(r))"
+    "usageapi.HeatmapContext(r.Context(), ledgerFilter(r))"
    ]
   },
   {
@@ -2530,10 +2537,10 @@
    "note": "what was said in one request, read from the agent's session file; 400 when from/to aren't times",
    "contains": [
     "out.Why = \"session\"",
-    "out.Why = \"agent\"",
+    "out.Why, out.Readers, out.Sessions = \"agent\", contentReaders(), sessions.HasTranscript(agent)",
     "out.Why = \"missing\"",
     "out.Why = \"read\"",
-    "agent != \"claude\" && agent != \"claude-desktop\" && agent != \"codex\""
+    "for _, id := range sessions.ContentAgents() {"
    ]
   },
   {
@@ -2718,7 +2725,7 @@
    ],
    "note": "top: the 8 sessions that spent the most each way",
    "contains": [
-    "st.Overview(q.Get(\"agent\"), q.Get(\"model\"), q.Get(\"cwd\"), 8)"
+    "st.Overview(agentID, model, cwd, 8)"
    ]
   },
   {
@@ -3370,7 +3377,7 @@
    "contains": [
     "r.URL.Query().Get(\"names\")",
     "len(names) < 100",
-    "writeJSON(rw, map[string]any{\"npm\": info})"
+    "out := map[string]any{\"npm\": info}"
    ]
   },
   {
@@ -3460,7 +3467,7 @@
    ],
    "note": "README as markdown; updated is RFC3339 (0001-... = unknown)",
    "contains": [
-    "plugin.Readme(r.Context(), r.URL.Query().Get(\"name\"))"
+    "plugin.ReadmeIn(r.Context(), r.URL.Query().Get(\"name\"), r.URL.Query().Get(\"lang\"))"
    ]
   },
   {
@@ -4019,7 +4026,6 @@
       "id",
       "name",
       "text",
-      "active",
       "file",
       "agent",
       "icon",
@@ -4150,11 +4156,11 @@
     {
      "file": "internal/library/instructions.go",
      "contains": [
-      "Texts    map[string]*string `json:\"texts,omitempty\"`",
-      "Activate string             `json:\"activate,omitempty\"`",
-      "Create   *InstrSet          `json:\"create,omitempty\"`",
-      "Rename   *InstrSet          `json:\"rename,omitempty\"`",
-      "Remove   string             `json:\"remove,omitempty\"`",
+      "Texts     map[string]*string  `json:\"texts,omitempty\"`",
+      "Activate  string              `json:\"activate,omitempty\"`",
+      "Create    *InstrSet           `json:\"create,omitempty\"`",
+      "Rename    *InstrSet           `json:\"rename,omitempty\"`",
+      "Remove    string              `json:\"remove,omitempty\"`",
       "Rewrite []string `json:\"rewrite,omitempty\"`",
       "Extra  map[string]*string `json:\"extra,omitempty\"`"
      ]
@@ -4177,7 +4183,7 @@
     ]
    },
    "contains": [
-    "library.SkillText(r.URL.Query().Get(\"name\"))"
+    "library.ReadSkillFile(r.URL.Query().Get(\"name\"), r.URL.Query().Get(\"file\"))"
    ]
   },
   {
@@ -4194,7 +4200,7 @@
    },
    "note": "asks GitHub / git remotes; each skill gets check.status current|update|unknown|gone",
    "contains": [
-    "library.CheckSkills()"
+    "library.CheckSkillsUpdating()"
    ]
   },
   {
@@ -4260,8 +4266,8 @@
     }
    ],
    "contains": [
-    "var in struct{ Source string }",
-    "library.ProbeSkills(in.Source)"
+    "var in struct{ Source, Job string }",
+    "library.ProbeSkillsCtx(ctx, in.Source)"
    ]
   },
   {

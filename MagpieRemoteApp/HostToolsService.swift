@@ -53,8 +53,8 @@ struct LiveHostToolsService: HostToolsServing {
 actor FixtureHostToolsService: HostToolsServing {
     static let shared = FixtureHostToolsService()
 
-    static let oldVersion = "v0.1.2438"
-    static let newVersion = "v0.1.2450"
+    static let oldVersion = "v0.1.7134"
+    static let newVersion = "v0.1.7150"
 
     nonisolated var pollInterval: Duration { .milliseconds(300) }
 
@@ -74,7 +74,7 @@ actor FixtureHostToolsService: HostToolsServing {
     private static var found: WebJSON {
         ["state": "found", "current": .string(oldVersion), "latest": .string(newVersion), "size": 48_300_000,
          "notes": "## 新增\n- 示例：用量页可以按密钥筛选\n## 修复\n- 示例：修复了一个偶发的崩溃",
-         "url": "https://example.com/magpie/releases/v0.1.2450"]
+         "url": "https://example.com/magpie/releases/v0.1.7150"]
     }
 
     private func pause() async throws { try await Task.sleep(for: .milliseconds(80)) }
@@ -97,7 +97,7 @@ actor FixtureHostToolsService: HostToolsServing {
             update["total"] = .int(Int64(total))
             if done >= total {
                 update = ["state": "ready", "current": .string(version), "latest": .string(Self.newVersion),
-                          "url": "https://example.com/magpie/releases/v0.1.2450"]
+                          "url": "https://example.com/magpie/releases/v0.1.7150"]
             }
         }
         return HostUpdateStatus(json: update)
@@ -115,9 +115,9 @@ actor FixtureHostToolsService: HostToolsServing {
         try await pause()
         guard version != Self.newVersion else { return HostUpdateNotes(json: ["releases": []]) }
         return HostUpdateNotes(json: ["latest": .string(Self.newVersion), "releases": [
-            ["version": "0.1.2450", "pending": true,
+            ["version": "0.1.7150", "pending": true,
              "notes": "## 新增\n- 示例：用量页可以按密钥筛选\n- 示例：网页设置页更清楚\n## 修复\n- 示例：修复了一个偶发的崩溃"],
-            ["version": "0.1.2444", "pending": true, "notes": "- 示例：读取额度更快"],
+            ["version": "0.1.7144", "pending": true, "notes": "- 示例：读取额度更快"],
         ]])
     }
 

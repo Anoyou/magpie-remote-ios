@@ -32,6 +32,8 @@ final class AppModel {
     let dock: DockStore
     /// 主屏 / 锁屏小组件的快照（App Group）。
     let widgets: WidgetBridge
+    /// 每台主机的 mTLS 客户端证书（三件套 PEM，存钥匙串；fixture 模式存内存）。
+    let certificates: any ClientCertificateStore
 
     private(set) var hosts: HostList
     private(set) var connection: ConnectionState = .noHost
@@ -66,12 +68,14 @@ final class AppModel {
             // 示例模式不读写真实设置：每次启动都是默认底栏，UI 测试互不影响。
             dock = DockStore(defaults: nil)
             widgets = WidgetBridge(enabled: false)
+            certificates = InMemoryClientCertificateStore()
         } else {
             store = HostStore(persistence: UserDefaultsHostListPersistence(), keychain: SystemKeychainStore())
             service = LiveRemoteService()
             chat = ChatController(store: .applicationSupport(), defaults: .standard)
             dock = DockStore(defaults: .standard)
             widgets = WidgetBridge(enabled: true)
+            certificates = SystemClientCertificateStore()
         }
         hosts = store.load()
         selectedTab = dock.layout.pages.first.map(AppTab.page) ?? .more
@@ -119,8 +123,21 @@ final class AppModel {
 
     func delete(_ id: UUID) {
         let wasActive = id == activeHost?.id
+        try? certificates.save(nil, for: id)
+        HostTLSSessions.invalidate(id)
         hosts = (try? store.remove(id)) ?? store.load()
         if wasActive { Task { await reconnect() } }
+    }
+
+    /// 读取这台主机的 mTLS 三件套（没有则为 nil）。
+    func certificate(for host: UUID) -> ClientCertificateBundle? {
+        (try? certificates.load(for: host)) ?? nil
+    }
+
+    /// 保存或清除这台主机的 mTLS 证书；会话池会按新证书重建。
+    func setCertificate(_ bundle: ClientCertificateBundle?, for host: UUID) throws {
+        try certificates.save(bundle, for: host)
+        HostTLSSessions.invalidate(host)
     }
 
     func activate(_ id: UUID) {

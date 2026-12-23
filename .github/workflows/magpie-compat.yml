@@ -113,3 +113,66 @@ jobs:
             echo "已创建 issue：$url" >> "$GITHUB_STEP_SUMMARY"
           fi
           exit 1
+
+  upstream:
+    name: 上游版本跟进
+    needs: [resolve, contract]
+    if: needs.contract.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: 对比 testedHostVersion 与最新发布
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/upstream"
+          mkdir -p "$dir"
+          api_raw() { gh api "repos/$REPO/contents/$1" -H "Accept: application/vnd.github.raw"; }
+          api_raw scripts/magpie_upstream.py > "$dir/magpie_upstream.py"
+          api_raw MagpieRemoteCore/Sources/MagpieRemoteCore/MagpieCompatibility.swift > "$dir/MagpieCompatibility.swift"
+          gh api "repos/yetone/magpie/releases?per_page=100" > "$dir/releases.json" || echo "[]" > "$dir/releases.json"
+          MAGPIE_COMPAT_FILE="$dir/MagpieCompatibility.swift" python3 "$dir/magpie_upstream.py" \
+            --latest-tag "$TAG" --releases-json "$dir/releases.json" --json > "$dir/report.json"
+          MAGPIE_COMPAT_FILE="$dir/MagpieCompatibility.swift" python3 "$dir/magpie_upstream.py" \
+            --latest-tag "$TAG" --releases-json "$dir/releases.json" > "$dir/report.md"
+          TESTED=$(python3 -c "import json;print(json.load(open('$dir/report.json'))['tested'])")
+          BEHIND=$(python3 -c "import json;print(str(json.load(open('$dir/report.json'))['behind']).lower())")
+          cat "$dir/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+          title="magpie 上游跟进：testedHostVersion 落后于最新发布"
+          existing=$(gh issue list --repo "$REPO" --state open --limit 100 --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
+
+          if [ "$BEHIND" = false ]; then
+            echo "testedHostVersion $TESTED 已跟上最新发布 $TAG。"
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --repo "$REPO" --body "已跟上最新发布 \`$TAG\`（[运行记录]($RUN_URL)），关闭此 issue。"
+              gh issue close "$existing" --repo "$REPO"
+            fi
+            exit 0
+          fi
+
+          {
+            echo "每周兼容性检查已在 \`$TAG\` 上通过契约测试，但 App 的 \`testedHostVersion\` 还是 \`$TESTED\`。"
+            echo
+            echo "- 运行记录：$RUN_URL"
+            echo "- 更新 \`testedHostVersion\`：\`python3 scripts/magpie_upstream.py --bump $TAG\`，然后提交（CHANGELOG 里补一行兼容版本说明）。"
+            echo "- 契约测试只保证接口不炸；下面这些上游版本带来的功能，请对照 \`https://github.com/yetone/magpie/releases\` 按需补进 App。"
+            echo
+            cat "$dir/report.md"
+          } > "$dir/body.md"
+
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --repo "$REPO" --body-file "$dir/body.md"
+            echo "已更新跟进 issue #$existing" >> "$GITHUB_STEP_SUMMARY"
+          else
+            url=$(gh issue create --repo "$REPO" --title "$title" --body-file "$dir/body.md")
+            echo "已创建跟进 issue：$url" >> "$GITHUB_STEP_SUMMARY"
+          fi

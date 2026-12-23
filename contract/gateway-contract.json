@@ -1,6 +1,6 @@
 {
- "magpie_commit": "80af3b8",
- "magpie_version": "v0.1.2438",
+ "magpie_commit": "207072b",
+ "magpie_version": "v0.1.7134",
  "generated_by": "spec/tools/build_contract.py",
  "conventions": {
   "time": "RFC3339 with 0-9 fractional digits and the server's offset (Go time.Time)",
@@ -115,7 +115,7 @@
    "query": [
     "format"
    ],
-   "notes": "routing groups: id starts 'group/' or 'auto/', no native_endpoints, magpie_label ends '· routing group'",
+   "notes": "routing groups: id starts 'group/' or 'auto/', no native_endpoints, magpie_label ends '· routing group'. A shared caller (gateway key, another computer) gets listedFields only (models_told.go): magpie_label, pricing, native_endpoints, modalities, service_tiers are left out",
    "anchors": [
     {
      "file": "internal/gateway/gateway.go",
@@ -154,7 +154,7 @@
     },
     {
      "file": "internal/gateway/gateway.go",
-     "text": "m[\"magpie_label\"] = labels[i]",
+     "text": "m[\"magpie_label\"] = label",
      "found": true
     },
     {
@@ -443,10 +443,10 @@
     {
      "path": "data[].magpie_label",
      "type": "string",
-     "required": true,
+     "required": false,
      "nullable": false,
      "go": null,
-     "core": true
+     "core": false
     }
    ]
   },
@@ -692,12 +692,12 @@
    "anchors": [
     {
      "file": "internal/gateway/chat.go",
-     "text": "\"model\": e.model, \"choices\": choices, \"usage\": usage})",
+     "text": "\"model\": e.w.modelName(e.model), \"choices\": choices, \"usage\": usage})",
      "found": true
     },
     {
      "file": "internal/gateway/chat.go",
-     "text": "e.chunk(map[string]any{\"reasoning_content\": ev.Text}, nil, nil)",
+     "text": "e.deltaChunk(`{\"reasoning_content\":`, ev.Text, -1)",
      "found": true
     },
     {
@@ -959,7 +959,7 @@
     },
     {
      "file": "internal/gateway/responses.go",
-     "text": "e.send(\"response.output_text.delta\"",
+     "text": "e.deltaOf(\"response.output_text.delta\"",
      "found": true
     },
     {
@@ -979,7 +979,7 @@
     },
     {
      "file": "internal/gateway/responses.go",
-     "text": "e.send(\"response.reasoning_summary_text.delta\"",
+     "text": "e.deltaOf(\"response.reasoning_summary_text.delta\"",
      "found": true
     },
     {
@@ -989,7 +989,7 @@
     },
     {
      "file": "internal/gateway/responses.go",
-     "text": "e.send(\"response.function_call_arguments.delta\"",
+     "text": "e.deltaOf(\"response.function_call_arguments.delta\"",
      "found": true
     },
     {
@@ -1281,6 +1281,14 @@
      "core": false
     },
     {
+     "path": "canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
+     "core": false
+    },
+    {
      "path": "loops",
      "type": "integer",
      "required": false,
@@ -1449,6 +1457,94 @@
      "core": false
     },
     {
+     "path": "rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "bucket",
      "type": "string",
      "required": true,
@@ -1502,6 +1598,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "series[].canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -1673,6 +1777,94 @@
      "core": false
     },
     {
+     "path": "series[].rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "series[].rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "series[].rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "series[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "series[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "series[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "series[].up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "series[].up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "series[].up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "series[].up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "series[].up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "providerKeys",
      "type": "array",
      "required": true,
@@ -1761,6 +1953,14 @@
      "core": false
     },
     {
+     "path": "providerKeys[].last",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Last",
+     "core": false
+    },
+    {
      "path": "providerKeys[].calls",
      "type": "integer",
      "required": true,
@@ -1782,6 +1982,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "providerKeys[].canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -1953,6 +2161,94 @@
      "core": false
     },
     {
+     "path": "providerKeys[].rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "providerKeys[].rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "providerKeys[].rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "providerKeys[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "providerKeys[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "providerKeys[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "providerKeys[].up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "providerKeys[].up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "providerKeys[].up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "providerKeys[].up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "providerKeys[].up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "providerKeys[].own",
      "type": "object",
      "required": false,
@@ -2073,6 +2369,14 @@
      "core": false
     },
     {
+     "path": "sessions[].last",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Last",
+     "core": false
+    },
+    {
      "path": "sessions[].calls",
      "type": "integer",
      "required": true,
@@ -2094,6 +2398,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "sessions[].canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -2265,6 +2577,94 @@
      "core": false
     },
     {
+     "path": "sessions[].rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "sessions[].rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "sessions[].rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "sessions[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "sessions[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "sessions[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "sessions[].up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "sessions[].up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "sessions[].up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "sessions[].up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "sessions[].up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "sessions[].own",
      "type": "object",
      "required": false,
@@ -2303,6 +2703,14 @@
      "nullable": false,
      "go": "usage.Summary.SessionCount",
      "core": true
+    },
+    {
+     "path": "cache_hit_rate",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Usage.CacheHitRate",
+     "core": false
     },
     {
      "path": "agents",
@@ -2393,6 +2801,14 @@
      "core": false
     },
     {
+     "path": "agents[].last",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Last",
+     "core": false
+    },
+    {
      "path": "agents[].calls",
      "type": "integer",
      "required": true,
@@ -2414,6 +2830,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "agents[].canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -2585,6 +3009,94 @@
      "core": false
     },
     {
+     "path": "agents[].rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "agents[].rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "agents[].rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "agents[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "agents[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "agents[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "agents[].up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "agents[].up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "agents[].up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "agents[].up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "agents[].up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "agents[].own",
      "type": "object",
      "required": false,
@@ -2617,6 +3129,14 @@
      "core": false
     },
     {
+     "path": "agents[].cache_hit_rate",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Group.CacheHitRate",
+     "core": false
+    },
+    {
      "path": "agents[].name",
      "type": "string",
      "required": true,
@@ -2639,6 +3159,22 @@
      "nullable": false,
      "go": "usageapi.Group.Icon",
      "core": true
+    },
+    {
+     "path": "agents[].asked",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Asked",
+     "core": false
+    },
+    {
+     "path": "agents[].named",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Named",
+     "core": false
     },
     {
      "path": "models",
@@ -2729,6 +3265,14 @@
      "core": false
     },
     {
+     "path": "models[].last",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Last",
+     "core": false
+    },
+    {
      "path": "models[].calls",
      "type": "integer",
      "required": true,
@@ -2750,6 +3294,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "models[].canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -2921,6 +3473,94 @@
      "core": false
     },
     {
+     "path": "models[].rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "models[].rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "models[].rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "models[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "models[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "models[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "models[].up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "models[].up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "models[].up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "models[].up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "models[].up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "models[].own",
      "type": "object",
      "required": false,
@@ -2953,6 +3593,14 @@
      "core": false
     },
     {
+     "path": "models[].cache_hit_rate",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Group.CacheHitRate",
+     "core": false
+    },
+    {
      "path": "models[].name",
      "type": "string",
      "required": true,
@@ -2975,6 +3623,22 @@
      "nullable": false,
      "go": "usageapi.Group.Icon",
      "core": true
+    },
+    {
+     "path": "models[].asked",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Asked",
+     "core": false
+    },
+    {
+     "path": "models[].named",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Named",
+     "core": false
     },
     {
      "path": "accounts",
@@ -3065,6 +3729,14 @@
      "core": false
     },
     {
+     "path": "accounts[].last",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Last",
+     "core": false
+    },
+    {
      "path": "accounts[].calls",
      "type": "integer",
      "required": true,
@@ -3086,6 +3758,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "accounts[].canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -3257,6 +3937,94 @@
      "core": false
     },
     {
+     "path": "accounts[].rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "accounts[].rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "accounts[].rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "accounts[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "accounts[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "accounts[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "accounts[].up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "accounts[].up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "accounts[].up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "accounts[].up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "accounts[].up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "accounts[].own",
      "type": "object",
      "required": false,
@@ -3289,6 +4057,14 @@
      "core": false
     },
     {
+     "path": "accounts[].cache_hit_rate",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Group.CacheHitRate",
+     "core": false
+    },
+    {
      "path": "accounts[].name",
      "type": "string",
      "required": true,
@@ -3311,6 +4087,22 @@
      "nullable": false,
      "go": "usageapi.Group.Icon",
      "core": true
+    },
+    {
+     "path": "accounts[].asked",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Asked",
+     "core": false
+    },
+    {
+     "path": "accounts[].named",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Named",
+     "core": false
     },
     {
      "path": "callerKeys",
@@ -3401,6 +4193,14 @@
      "core": false
     },
     {
+     "path": "callerKeys[].last",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Last",
+     "core": false
+    },
+    {
      "path": "callerKeys[].calls",
      "type": "integer",
      "required": true,
@@ -3422,6 +4222,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -3593,6 +4401,94 @@
      "core": false
     },
     {
+     "path": "callerKeys[].rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "callerKeys[].own",
      "type": "object",
      "required": false,
@@ -3625,6 +4521,14 @@
      "core": false
     },
     {
+     "path": "callerKeys[].cache_hit_rate",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Group.CacheHitRate",
+     "core": false
+    },
+    {
      "path": "callerKeys[].name",
      "type": "string",
      "required": true,
@@ -3649,11 +4553,491 @@
      "core": true
     },
     {
+     "path": "callerKeys[].asked",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Asked",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].named",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Named",
+     "core": false
+    },
+    {
      "path": "path",
      "type": "string",
      "required": true,
      "nullable": false,
      "go": "usageapi.Usage.Path",
+     "core": false
+    },
+    {
+     "path": "providers",
+     "type": "array",
+     "required": true,
+     "nullable": true,
+     "go": "usageapi.Usage.Providers",
+     "core": false
+    },
+    {
+     "path": "providers[].id",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usage.Group.ID",
+     "core": false
+    },
+    {
+     "path": "providers[].provider",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Provider",
+     "core": false
+    },
+    {
+     "path": "providers[].model",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Model",
+     "core": false
+    },
+    {
+     "path": "providers[].providerKeyId",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.ProviderKeyID",
+     "core": false
+    },
+    {
+     "path": "providers[].providerKeyName",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.ProviderKeyName",
+     "core": false
+    },
+    {
+     "path": "providers[].account",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Account",
+     "core": false
+    },
+    {
+     "path": "providers[].callerKeyId",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.CallerKeyID",
+     "core": false
+    },
+    {
+     "path": "providers[].callerKeyName",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.CallerKeyName",
+     "core": false
+    },
+    {
+     "path": "providers[].host",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Host",
+     "core": false
+    },
+    {
+     "path": "providers[].agent",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Agent",
+     "core": false
+    },
+    {
+     "path": "providers[].last",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Last",
+     "core": false
+    },
+    {
+     "path": "providers[].calls",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.Totals.Calls",
+     "core": false
+    },
+    {
+     "path": "providers[].errors",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.Totals.Errors",
+     "core": false
+    },
+    {
+     "path": "providers[].retried",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "providers[].canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
+     "core": false
+    },
+    {
+     "path": "providers[].loops",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Loops",
+     "core": false
+    },
+    {
+     "path": "providers[].input",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.Totals.Input",
+     "core": false
+    },
+    {
+     "path": "providers[].output",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.Totals.Output",
+     "core": false
+    },
+    {
+     "path": "providers[].cache_read",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.Totals.CacheRead",
+     "core": false
+    },
+    {
+     "path": "providers[].cache_write",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.Totals.CacheWrite",
+     "core": false
+    },
+    {
+     "path": "providers[].cache_write_1h",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.CacheWrite1h",
+     "core": false
+    },
+    {
+     "path": "providers[].cache_unknown",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.CacheUnknown",
+     "core": false
+    },
+    {
+     "path": "providers[].cache_unknown_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.CacheUnknownCalls",
+     "core": false
+    },
+    {
+     "path": "providers[].reasoning",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.Totals.Reasoning",
+     "core": false
+    },
+    {
+     "path": "providers[].cost",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "usage.Totals.Cost",
+     "core": false
+    },
+    {
+     "path": "providers[].unpriced",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.Totals.Unpriced",
+     "core": false
+    },
+    {
+     "path": "providers[].credits",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Credits",
+     "core": false
+    },
+    {
+     "path": "providers[].credited",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Credited",
+     "core": false
+    },
+    {
+     "path": "providers[].timed",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Timed",
+     "core": false
+    },
+    {
+     "path": "providers[].ttft_ms",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.TTFT",
+     "core": false
+    },
+    {
+     "path": "providers[].decode_ms",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DecodeMs",
+     "core": false
+    },
+    {
+     "path": "providers[].decode_out",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DecodeOut",
+     "core": false
+    },
+    {
+     "path": "providers[].decode_n",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DecodeN",
+     "core": false
+    },
+    {
+     "path": "providers[].floor_out",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.FloorOut",
+     "core": false
+    },
+    {
+     "path": "providers[].floor_ms",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.FloorMs",
+     "core": false
+    },
+    {
+     "path": "providers[].floor_n",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.FloorN",
+     "core": false
+    },
+    {
+     "path": "providers[].rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "providers[].rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "providers[].rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "providers[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "providers[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "providers[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "providers[].up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "providers[].up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "providers[].up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "providers[].up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "providers[].up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
+     "path": "providers[].own",
+     "type": "object",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Own",
+     "core": false
+    },
+    {
+     "path": "providers[].own.calls",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.OwnShare.Calls",
+     "core": false
+    },
+    {
+     "path": "providers[].own.tokens",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.OwnShare.Tokens",
+     "core": false
+    },
+    {
+     "path": "providers[].own.cost",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "usage.OwnShare.Cost",
+     "core": false
+    },
+    {
+     "path": "providers[].cache_hit_rate",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Group.CacheHitRate",
+     "core": false
+    },
+    {
+     "path": "providers[].name",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usageapi.Group.Name",
+     "core": false
+    },
+    {
+     "path": "providers[].sub",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Sub",
+     "core": false
+    },
+    {
+     "path": "providers[].icon",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Icon",
+     "core": false
+    },
+    {
+     "path": "providers[].asked",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Asked",
+     "core": false
+    },
+    {
+     "path": "providers[].named",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Named",
      "core": false
     }
    ]
@@ -3686,8 +5070,13 @@
    "notes": "query: period, day, failed=1, retried=1, model, agent, provider, callerKey, account, purpose, q, route, computer, via, offset, limit(<=500, default 100)",
    "anchors": [
     {
-     "file": "internal/usageapi/usageapi.go",
-     "text": "return usage.Filter{Day: q.Get(\"day\"), RouteID: id, Model: q.Get(\"model\"), Agent: q.Get(\"agent\"), Provider: q.Get(\"provider\"), Purpose: q.Get(\"purpose\"), Account: q.Get(\"account\"), CallerKey: q.Get(\"callerKey\"), Failed: q.Get(\"failed\") == \"1\", Retried: q.Get(\"retried\") == \"1\", Query: q.Get(\"q\"), Computer: q.Get(\"computer\"), Through: viaOf(q.Get(\"via\"))}",
+     "file": "internal/gateway/usage_api.go",
+     "text": "asked, bad := usageapi.ReadRequestsQuery(r.URL)",
+     "found": true
+    },
+    {
+     "file": "internal/usageapi/params.go",
+     "text": "return usage.Filter{Agent: AgentPicks(picksParam(q, \"agent\")), Model: canonicalPicks(picksParam(q, \"model\")), Provider: picksParam(q, \"provider\"),",
      "found": true
     },
     {
@@ -3701,8 +5090,8 @@
      "found": true
     },
     {
-     "file": "internal/gateway/usage_api.go",
-     "text": "offset, _ := strconv.Atoi(q.Get(\"offset\"))",
+     "file": "internal/usageapi/params.go",
+     "text": "if out.Offset, err = countParam(q, \"offset\"); err != nil {",
      "found": true
     }
    ],
@@ -3796,6 +5185,14 @@
      "core": false
     },
     {
+     "path": "callerKeys[].last",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Group.Last",
+     "core": false
+    },
+    {
      "path": "callerKeys[].calls",
      "type": "integer",
      "required": true,
@@ -3817,6 +5214,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -3988,6 +5393,94 @@
      "core": false
     },
     {
+     "path": "callerKeys[].rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "callerKeys[].own",
      "type": "object",
      "required": false,
@@ -4020,6 +5513,14 @@
      "core": false
     },
     {
+     "path": "callerKeys[].cache_hit_rate",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Group.CacheHitRate",
+     "core": false
+    },
+    {
      "path": "callerKeys[].name",
      "type": "string",
      "required": true,
@@ -4041,6 +5542,22 @@
      "required": false,
      "nullable": false,
      "go": "usageapi.Group.Icon",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].asked",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Asked",
+     "core": false
+    },
+    {
+     "path": "callerKeys[].named",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Group.Named",
      "core": false
     },
     {
@@ -4202,6 +5719,14 @@
      "nullable": false,
      "go": "usage.Record.Served",
      "core": true
+    },
+    {
+     "path": "rows[].wire",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Record.Wire",
+     "core": false
     },
     {
      "path": "rows[].upstream",
@@ -4508,6 +6033,86 @@
      "core": false
     },
     {
+     "path": "rows[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Record.UpBytes",
+     "core": false
+    },
+    {
+     "path": "rows[].plain_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Record.PlainBytes",
+     "core": false
+    },
+    {
+     "path": "rows[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Record.DownBytes",
+     "core": false
+    },
+    {
+     "path": "rows[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Record.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "rows[].image_files",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Record.ImageFiles",
+     "core": false
+    },
+    {
+     "path": "rows[].up_parts",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Record.UpParts",
+     "core": false
+    },
+    {
+     "path": "rows[].up_parts.system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.UpParts.System",
+     "core": false
+    },
+    {
+     "path": "rows[].up_parts.tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.UpParts.Tools",
+     "core": false
+    },
+    {
+     "path": "rows[].up_parts.images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.UpParts.Images",
+     "core": false
+    },
+    {
+     "path": "rows[].ws",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Record.Socket",
+     "core": false
+    },
+    {
      "path": "rows[].kind",
      "type": "string",
      "required": false,
@@ -4545,6 +6150,22 @@
      "required": false,
      "nullable": true,
      "go": "usage.Record.Credits",
+     "core": false
+    },
+    {
+     "path": "rows[].client_ip",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Record.ClientIP",
+     "core": false
+    },
+    {
+     "path": "rows[].client_fwd",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Record.ClientFwd",
      "core": false
     },
     {
@@ -4604,6 +6225,46 @@
      "core": false
     },
     {
+     "path": "rows[].usage_unknown",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Extra.UsageUnknown",
+     "core": false
+    },
+    {
+     "path": "rows[].asked_effort",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Extra.AskedEffort",
+     "core": false
+    },
+    {
+     "path": "rows[].upstream_status",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Extra.UpstreamStatus",
+     "core": false
+    },
+    {
+     "path": "rows[].request_type",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Extra.RequestType",
+     "core": false
+    },
+    {
+     "path": "rows[].via_id",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Extra.ViaID",
+     "core": false
+    },
+    {
      "path": "rows[].callerKeyLabel",
      "type": "string",
      "required": false,
@@ -4652,11 +6313,99 @@
      "core": false
     },
     {
+     "path": "rows[].model_name",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Row.ModelName",
+     "core": false
+    },
+    {
+     "path": "rows[].req_name",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Row.ReqName",
+     "core": false
+    },
+    {
      "path": "rows[].computerName",
      "type": "string",
      "required": false,
      "nullable": false,
      "go": "usageapi.Row.ComputerName",
+     "core": false
+    },
+    {
+     "path": "rows[].canceled",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Row.Canceled",
+     "core": false
+    },
+    {
+     "path": "rows[].signed_in",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Row.SignedIn",
+     "core": false
+    },
+    {
+     "path": "rows[].signed_in.id",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usageapi.Named.ID",
+     "core": false
+    },
+    {
+     "path": "rows[].signed_in.name",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usageapi.Named.Name",
+     "core": false
+    },
+    {
+     "path": "rows[].signed_in.icon",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usageapi.Named.Icon",
+     "core": false
+    },
+    {
+     "path": "rows[].signed_in.deleted",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Named.Deleted",
+     "core": false
+    },
+    {
+     "path": "rows[].signed_in.merged",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Named.Merged",
+     "core": false
+    },
+    {
+     "path": "rows[].signed_in.merged[].id",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usageapi.Merged.ID",
+     "core": false
+    },
+    {
+     "path": "rows[].signed_in.merged[].name",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usageapi.Merged.Name",
      "core": false
     },
     {
@@ -4729,6 +6478,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "series[].canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -4900,6 +6657,94 @@
      "core": false
     },
     {
+     "path": "series[].rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "series[].rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "series[].rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "series[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "series[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "series[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "series[].up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "series[].up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "series[].up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "series[].up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "series[].up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "series[].by",
      "type": "object(map)",
      "required": true,
@@ -4932,6 +6777,14 @@
      "core": false
     },
     {
+     "path": "provider",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.Ledger.Provider",
+     "core": false
+    },
+    {
      "path": "calls",
      "type": "integer",
      "required": true,
@@ -4953,6 +6806,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -5124,6 +6985,102 @@
      "core": false
     },
     {
+     "path": "rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
+     "path": "cache_hit_rate",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Ledger.CacheHitRate",
+     "core": false
+    },
+    {
      "path": "through",
      "type": "object",
      "required": true,
@@ -5153,6 +7110,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "through.canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -5324,6 +7289,94 @@
      "core": false
     },
     {
+     "path": "through.rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "through.rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "through.rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "through.up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "through.down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "through.image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "through.up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "through.up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "through.up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "through.up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "through.up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "direct",
      "type": "object",
      "required": true,
@@ -5353,6 +7406,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "direct.canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -5524,6 +7585,94 @@
      "core": false
     },
     {
+     "path": "direct.rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "direct.rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "direct.rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "direct.up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "direct.down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "direct.image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "direct.up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "direct.up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "direct.up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "direct.up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "direct.up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "reported",
      "type": "object",
      "required": true,
@@ -5553,6 +7702,14 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.Retried",
+     "core": false
+    },
+    {
+     "path": "reported.canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
      "core": false
     },
     {
@@ -5721,6 +7878,94 @@
      "required": false,
      "nullable": false,
      "go": "usage.Totals.FloorN",
+     "core": false
+    },
+    {
+     "path": "reported.rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "reported.rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "reported.rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "reported.up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "reported.down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "reported.image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "reported.up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "reported.up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "reported.up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "reported.up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "reported.up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
      "core": false
     },
     {
@@ -5932,6 +8177,14 @@
      "core": false
     },
     {
+     "path": "computers[].canceled",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.Canceled",
+     "core": false
+    },
+    {
      "path": "computers[].loops",
      "type": "integer",
      "required": false,
@@ -6100,6 +8353,94 @@
      "core": false
     },
     {
+     "path": "computers[].rates",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Totals.Rates",
+     "core": false
+    },
+    {
+     "path": "computers[].rates.s",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Speed",
+     "core": false
+    },
+    {
+     "path": "computers[].rates.f",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "usage.Rates.Floor",
+     "core": false
+    },
+    {
+     "path": "computers[].up_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpBytes",
+     "core": false
+    },
+    {
+     "path": "computers[].down_bytes",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.DownBytes",
+     "core": false
+    },
+    {
+     "path": "computers[].image_files_saved",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.ImageFilesSaved",
+     "core": false
+    },
+    {
+     "path": "computers[].up_calls",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpCalls",
+     "core": false
+    },
+    {
+     "path": "computers[].up_measured",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpMeasured",
+     "core": false
+    },
+    {
+     "path": "computers[].up_system",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpSystem",
+     "core": false
+    },
+    {
+     "path": "computers[].up_tools",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpTools",
+     "core": false
+    },
+    {
+     "path": "computers[].up_images",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.Totals.UpImages",
+     "core": false
+    },
+    {
      "path": "computers[].name",
      "type": "string",
      "required": true,
@@ -6113,6 +8454,302 @@
      "required": false,
      "nullable": false,
      "go": "usageapi.Share.Icon",
+     "core": false
+    },
+    {
+     "path": "speeds",
+     "type": "array",
+     "required": true,
+     "nullable": true,
+     "go": "usageapi.Ledger.Speeds",
+     "core": false
+    },
+    {
+     "path": "speeds[].model",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usage.ModelSpeed.Model",
+     "core": false
+    },
+    {
+     "path": "speeds[].asked",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ModelSpeed.Asked",
+     "core": false
+    },
+    {
+     "path": "speeds[].requests",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.ModelSpeed.Requests",
+     "core": false
+    },
+    {
+     "path": "speeds[].tps",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ModelSpeed.Speed",
+     "core": false
+    },
+    {
+     "path": "speeds[].tps_n",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ModelSpeed.SpeedN",
+     "core": false
+    },
+    {
+     "path": "speeds[].ttft_ms",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ModelSpeed.TTFT",
+     "core": false
+    },
+    {
+     "path": "speeds[].ms",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ModelSpeed.Took",
+     "core": false
+    },
+    {
+     "path": "speeds[].name",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usageapi.ModelSpeed.Name",
+     "core": false
+    },
+    {
+     "path": "provider_speeds",
+     "type": "array",
+     "required": true,
+     "nullable": true,
+     "go": "usageapi.Ledger.ProviderSpeeds",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].model",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usage.ModelSpeed.Model",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].asked",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ModelSpeed.Asked",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].requests",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.ModelSpeed.Requests",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].tps",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ModelSpeed.Speed",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].tps_n",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ModelSpeed.SpeedN",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].ttft_ms",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ModelSpeed.TTFT",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].ms",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ModelSpeed.Took",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].provider",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usage.ProviderSpeed.Provider",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].tries",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.ProviderSpeed.Tries",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].failed",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ProviderSpeed.Failed",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].swapped",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ProviderSpeed.Swapped",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].name",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usageapi.ProviderSpeed.Name",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].provider_name",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usageapi.ProviderSpeed.ProviderName",
+     "core": false
+    },
+    {
+     "path": "provider_speeds[].icon",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usageapi.ProviderSpeed.Icon",
+     "core": false
+    },
+    {
+     "path": "speed_min",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usageapi.Ledger.SpeedMin",
+     "core": false
+    },
+    {
+     "path": "big_write",
+     "type": "object",
+     "required": true,
+     "nullable": false,
+     "go": "usageapi.Ledger.BigWrite",
+     "core": false
+    },
+    {
+     "path": "big_write.n",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.BigWrite.N",
+     "core": false
+    },
+    {
+     "path": "big_write.route",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.BigWrite.RouteID",
+     "core": false
+    },
+    {
+     "path": "big_write.at",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": false,
+     "go": "usage.BigWrite.At",
+     "core": false
+    },
+    {
+     "path": "big_write.model",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "usage.BigWrite.Model",
+     "core": false
+    },
+    {
+     "path": "tools",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "usageapi.Ledger.Tools",
+     "core": false
+    },
+    {
+     "path": "tools[].server",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usage.ToolCalls.Server",
+     "core": false
+    },
+    {
+     "path": "tools[].tool",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "usage.ToolCalls.Tool",
+     "core": false
+    },
+    {
+     "path": "tools[].calls",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "usage.ToolCalls.Calls",
+     "core": false
+    },
+    {
+     "path": "tools[].failed",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "usage.ToolCalls.Failed",
+     "core": false
+    },
+    {
+     "path": "tools[].last",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "usage.ToolCalls.Last",
+     "core": false
+    },
+    {
+     "path": "tools[].per_day",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "usage.ToolCalls.PerDay",
      "core": false
     }
    ]
@@ -6136,7 +8773,7 @@
     },
     {
      "file": "internal/gateway/gateway.go",
-     "text": "if r.URL.Query().Get(\"kept\") == \"1\" {",
+     "text": "if q := r.URL.Query(); q.Get(\"kept\") == \"1\" {",
      "found": true
     }
    ],
@@ -6246,6 +8883,14 @@
      "core": true
     },
     {
+     "path": "data[].windows[].notReadSince",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaSpan.NotReadSince",
+     "core": false
+    },
+    {
      "path": "data[].windows[].display",
      "type": "string",
      "required": false,
@@ -6260,6 +8905,14 @@
      "nullable": false,
      "go": "provider.QuotaSpan.Text",
      "core": true
+    },
+    {
+     "path": "data[].windows[].lane",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaSpan.Lane",
+     "core": false
     },
     {
      "path": "data[].windows[].amount",
@@ -6310,11 +8963,59 @@
      "core": false
     },
     {
+     "path": "data[].windows[].outlasts",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaSpan.Outlasts",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].free",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaSpan.Free",
+     "core": false
+    },
+    {
      "path": "data[].windows[].balance",
      "type": "number",
      "required": false,
      "nullable": true,
      "go": "provider.QuotaSpan.Balance",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].balanceText",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaSpan.BalanceText",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].marker",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaSpan.Marker",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spent",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaSpan.Spent",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spentSince",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaSpan.SpentSince",
      "core": false
     },
     {
@@ -6339,6 +9040,14 @@
      "required": false,
      "nullable": false,
      "go": "provider.WindowHolds.Cost",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].holds.baseCost",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowHolds.BaseCost",
      "core": false
     },
     {
@@ -6406,6 +9115,14 @@
      "core": false
     },
     {
+     "path": "data[].windows[].holds.routed.baseCost",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowHolds_Routed.BaseCost",
+     "core": false
+    },
+    {
      "path": "data[].windows[].holds.since",
      "type": "string(RFC3339 date-time)",
      "required": true,
@@ -6414,11 +9131,147 @@
      "core": false
     },
     {
+     "path": "data[].windows[].holds.prevAt",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.WindowHolds.PrevAt",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].holds.asOf",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.WindowHolds.AsOf",
+     "core": false
+    },
+    {
      "path": "data[].windows[].holdsWhy",
      "type": "string",
      "required": false,
      "nullable": false,
      "go": "provider.QuotaSpan.HoldsWhy",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaSpan.Spend",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.cost",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Cost",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.perM",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowSpend.PerM",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.used",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Used",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.outside",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowSpend.Outside",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.readings",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Readings",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.calls",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Calls",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.r2",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.R2",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.sure",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Sure",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.since",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Since",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spendWhy",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaSpan.SpendWhy",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].aside",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaSpan.Aside",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].apart",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaSpan.Apart",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].credits",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaSpan.Credits",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].group",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaSpan.Group",
      "core": false
     },
     {
@@ -6470,11 +9323,27 @@
      "core": false
     },
     {
+     "path": "data[].balanceSplit[].expires",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalancePart.Expires",
+     "core": false
+    },
+    {
      "path": "data[].sharedBalance",
      "type": "string",
      "required": false,
      "nullable": false,
      "go": "provider.Quota.SharedBalance",
+     "core": false
+    },
+    {
+     "path": "data[].creditsPool",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.Quota.CreditsPool",
      "core": false
     },
     {
@@ -6502,6 +9371,22 @@
      "core": false
     },
     {
+     "path": "data[].readWhenAsked",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.Quota.ReadWhenAsked",
+     "core": false
+    },
+    {
+     "path": "data[].readError",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.Quota.ReadError",
+     "core": false
+    },
+    {
      "path": "data[].readAt",
      "type": "string(RFC3339 date-time)",
      "required": false,
@@ -6523,6 +9408,14 @@
      "required": false,
      "nullable": false,
      "go": "provider.Quota.Renew",
+     "core": false
+    },
+    {
+     "path": "data[].signInEnds",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.Quota.SignInEnds",
      "core": false
     },
     {
@@ -6606,6 +9499,22 @@
      "core": false
     },
     {
+     "path": "data[].resets.each[].id",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.ResetCard.ID",
+     "core": false
+    },
+    {
+     "path": "data[].resets.weekEnds",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.ResetCredits.WeekEnds",
+     "core": false
+    },
+    {
      "path": "data[].resetsUsed",
      "type": "array",
      "required": false,
@@ -6646,6 +9555,54 @@
      "core": false
     },
     {
+     "path": "data[].actions",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.Quota.Actions",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].id",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "plugin.UsageAction.ID",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].label",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "plugin.UsageAction.Label",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].confirm",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "plugin.UsageAction.Confirm",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].labels",
+     "type": "object(map)",
+     "required": false,
+     "nullable": true,
+     "go": "plugin.UsageAction.Labels",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].confirms",
+     "type": "object(map)",
+     "required": false,
+     "nullable": true,
+     "go": "plugin.UsageAction.Confirms",
+     "core": false
+    },
+    {
      "path": "data[].lastServedAt",
      "type": "string(RFC3339 date-time)",
      "required": false,
@@ -6683,6 +9640,22 @@
      "required": false,
      "nullable": false,
      "go": "provider.Quota.Seat",
+     "core": false
+    },
+    {
+     "path": "data[].wallet",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.Quota.Wallet",
+     "core": false
+    },
+    {
+     "path": "data[].pin",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.Quota.Pin",
      "core": false
     }
    ]
@@ -6820,6 +9793,14 @@
      "core": false
     },
     {
+     "path": "data[].windows[].notReadSince",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.NotReadSince",
+     "core": false
+    },
+    {
      "path": "data[].windows[].display",
      "type": "string",
      "required": false,
@@ -6834,6 +9815,14 @@
      "nullable": false,
      "go": "provider.QuotaWindow.Text",
      "core": true
+    },
+    {
+     "path": "data[].windows[].lane",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Lane",
+     "core": false
     },
     {
      "path": "data[].windows[].amount",
@@ -6876,11 +9865,59 @@
      "core": false
     },
     {
+     "path": "data[].windows[].outlasts",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Outlasts",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].free",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Free",
+     "core": false
+    },
+    {
      "path": "data[].windows[].balance",
      "type": "number",
      "required": false,
      "nullable": true,
      "go": "provider.QuotaWindow.Balance",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].balanceText",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.BalanceText",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].marker",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.Marker",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spent",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.Spent",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spentSince",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.SpentSince",
      "core": false
     },
     {
@@ -6900,11 +9937,51 @@
      "core": false
     },
     {
+     "path": "data[].windows[].aside",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Aside",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].apart",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Apart",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].group",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Group",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].alertAt",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.AlertAt",
+     "core": false
+    },
+    {
      "path": "data[].windows[].credits",
      "type": "boolean",
      "required": false,
      "nullable": false,
      "go": "provider.QuotaWindow.Credits",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].extra",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Extra",
      "core": false
     },
     {
@@ -6932,6 +10009,30 @@
      "core": false
     },
     {
+     "path": "data[].windows[].plugin",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Plugin",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].pluginSays",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.PluginSays",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].ownCap",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.OwnCap",
+     "core": false
+    },
+    {
      "path": "data[].windows[].holds",
      "type": "object",
      "required": false,
@@ -6953,6 +10054,14 @@
      "required": false,
      "nullable": false,
      "go": "provider.WindowHolds.Cost",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].holds.baseCost",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowHolds.BaseCost",
      "core": false
     },
     {
@@ -7020,11 +10129,35 @@
      "core": false
     },
     {
+     "path": "data[].windows[].holds.routed.baseCost",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowHolds_Routed.BaseCost",
+     "core": false
+    },
+    {
      "path": "data[].windows[].holds.since",
      "type": "string(RFC3339 date-time)",
      "required": true,
      "nullable": false,
      "go": "provider.WindowHolds.Since",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].holds.prevAt",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.WindowHolds.PrevAt",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].holds.asOf",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.WindowHolds.AsOf",
      "core": false
     },
     {
@@ -7036,6 +10169,94 @@
      "core": false
     },
     {
+     "path": "data[].windows[].spend",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.Spend",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.cost",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Cost",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.perM",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowSpend.PerM",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.used",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Used",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.outside",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowSpend.Outside",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.readings",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Readings",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.calls",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Calls",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.r2",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.R2",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.sure",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Sure",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.since",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Since",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spendWhy",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.SpendWhy",
+     "core": false
+    },
+    {
      "path": "data[].windows[].startsAt",
      "type": "string(RFC3339 date-time)",
      "required": false,
@@ -7044,11 +10265,67 @@
      "core": false
     },
     {
+     "path": "data[].windows[].period",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Period",
+     "core": false
+    },
+    {
      "path": "data[].windows[].trayKind",
      "type": "string",
      "required": false,
      "nullable": false,
      "go": "provider.QuotaWindow.TrayKind",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].trayExtra",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.TrayExtra",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].heldBy",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.HeldBy",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].modelsOff",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.ModelsOff",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].forModels",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.ForModels",
+     "core": false
+    },
+    {
+     "path": "data[].models",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.Models",
+     "core": false
+    },
+    {
+     "path": "data[].freeModels",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.FreeModels",
      "core": false
     },
     {
@@ -7100,6 +10377,14 @@
      "core": false
     },
     {
+     "path": "data[].balanceParts[].expires",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalancePart.Expires",
+     "core": false
+    },
+    {
      "path": "data[].balanceSplit",
      "type": "array",
      "required": false,
@@ -7137,6 +10422,14 @@
      "required": false,
      "nullable": false,
      "go": "provider.BalancePart.Error",
+     "core": false
+    },
+    {
+     "path": "data[].balanceSplit[].expires",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalancePart.Expires",
      "core": false
     },
     {
@@ -7220,11 +10513,187 @@
      "core": false
     },
     {
+     "path": "data[].estimate",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.Estimate",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.set",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.Set",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.at",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.At",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.spent",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.Spent",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.spentUnknown",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.SpentUnknown",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.currency",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.Currency",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.rate",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.Rate",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.left",
+     "type": "number",
+     "required": true,
+     "nullable": true,
+     "go": "provider.BalanceEstimate.Left",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.from",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.From",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.refill",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalanceEstimate.Refill",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.refill.every",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "provider.Refill.Every",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.refill.day",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.Refill.Day",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.next",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalanceEstimate.Next",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalanceEstimate.Expiring",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring[].set",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.ExpiringLeft.Set",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring[].at",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.ExpiringLeft.At",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring[].until",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "provider.ExpiringLeft.Until",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring[].left",
+     "type": "number",
+     "required": true,
+     "nullable": true,
+     "go": "provider.ExpiringLeft.Left",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring[].ends",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.ExpiringLeft.Ends",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expired",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalanceEstimate.Expired",
+     "core": false
+    },
+    {
      "path": "data[].sharedBalance",
      "type": "string",
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.SharedBalance",
+     "core": false
+    },
+    {
+     "path": "data[].creditsPool",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.CreditsPool",
+     "core": false
+    },
+    {
+     "path": "data[].samePlan",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.SamePlan",
      "core": false
     },
     {
@@ -7241,6 +10710,14 @@
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.Renew",
+     "core": false
+    },
+    {
+     "path": "data[].signInEnds",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.SignInEnds",
      "core": false
     },
     {
@@ -7289,6 +10766,22 @@
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.ReadDeferred",
+     "core": false
+    },
+    {
+     "path": "data[].readWhenAsked",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.ReadWhenAsked",
+     "core": false
+    },
+    {
+     "path": "data[].readError",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.ReadError",
      "core": false
     },
     {
@@ -7377,6 +10870,22 @@
      "required": false,
      "nullable": false,
      "go": "provider.ResetCard.Window",
+     "core": false
+    },
+    {
+     "path": "data[].resets.each[].id",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.ResetCard.ID",
+     "core": false
+    },
+    {
+     "path": "data[].resets.weekEnds",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.ResetCredits.WeekEnds",
      "core": false
     },
     {
@@ -7572,6 +11081,14 @@
      "core": false
     },
     {
+     "path": "data[].checkin.name",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WorkBuddyCheckin.Name",
+     "core": false
+    },
+    {
      "path": "data[].checkin.day",
      "type": "string",
      "required": true,
@@ -7684,11 +11201,67 @@
      "core": false
     },
     {
+     "path": "data[].checkin.past",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.WorkBuddyCheckin.Past",
+     "core": false
+    },
+    {
+     "path": "data[].checkin.past[].day",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "provider.CheckinPast.Day",
+     "core": false
+    },
+    {
+     "path": "data[].checkin.past[].outcome",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "provider.CheckinPast.Outcome",
+     "core": false
+    },
+    {
+     "path": "data[].checkin.past[].credit",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.CheckinPast.Credit",
+     "core": false
+    },
+    {
+     "path": "data[].checkin.past[].msg",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.CheckinPast.Msg",
+     "core": false
+    },
+    {
      "path": "data[].checkinOff",
      "type": "boolean",
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.CheckinOff",
+     "core": false
+    },
+    {
+     "path": "data[].checkinKey",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.CheckinKey",
+     "core": false
+    },
+    {
+     "path": "data[].off",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.Off",
      "core": false
     },
     {
@@ -7700,11 +11273,67 @@
      "core": true
     },
     {
+     "path": "data[].actions",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.Actions",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].id",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "plugin.UsageAction.ID",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].label",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "plugin.UsageAction.Label",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].confirm",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "plugin.UsageAction.Confirm",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].labels",
+     "type": "object(map)",
+     "required": false,
+     "nullable": true,
+     "go": "plugin.UsageAction.Labels",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].confirms",
+     "type": "object(map)",
+     "required": false,
+     "nullable": true,
+     "go": "plugin.UsageAction.Confirms",
+     "core": false
+    },
+    {
      "path": "data[].from",
      "type": "string",
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.From",
+     "core": false
+    },
+    {
+     "path": "data[].via",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.Via",
      "core": false
     },
     {
@@ -7729,6 +11358,38 @@
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.Seat",
+     "core": false
+    },
+    {
+     "path": "data[].wallet",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.Wallet",
+     "core": false
+    },
+    {
+     "path": "data[].named",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.Named",
+     "core": false
+    },
+    {
+     "path": "data[].key",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.Key",
+     "core": false
+    },
+    {
+     "path": "data[].signInKey",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.SignInKey",
      "core": false
     },
     {
@@ -7826,6 +11487,62 @@
      "nullable": false,
      "go": "provider.GatewayKeyLimit.Unpriced",
      "core": false
+    },
+    {
+     "path": "data[].routing",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.Routing",
+     "core": false
+    },
+    {
+     "path": "data[].routing[].span",
+     "type": "integer(nanoseconds)",
+     "required": false,
+     "nullable": false,
+     "go": "provider.lastWindow.Span",
+     "core": false
+    },
+    {
+     "path": "data[].routing[].model",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.lastWindow.Model",
+     "core": false
+    },
+    {
+     "path": "data[].routing[].aside",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.lastWindow.Aside",
+     "core": false
+    },
+    {
+     "path": "data[].routing[].models",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.lastWindow.Models",
+     "core": false
+    },
+    {
+     "path": "data[].routing[].notModels",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.lastWindow.NotModels",
+     "core": false
+    },
+    {
+     "path": "data[].toldOutlasts",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.ToldOutlasts",
+     "core": false
     }
    ]
   },
@@ -7854,7 +11571,7 @@
     },
     {
      "file": "internal/gateway/gateway.go",
-     "text": "writeError(w, provider.Chat, http.StatusBadRequest, \"this magpie reads only its own cards again\")",
+     "text": "writeError(w, provider.Chat, http.StatusBadRequest, \"this magpie reads again only the cards it tells\")",
      "found": true
     }
    ],
@@ -7972,6 +11689,14 @@
      "core": false
     },
     {
+     "path": "data[].windows[].notReadSince",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.NotReadSince",
+     "core": false
+    },
+    {
      "path": "data[].windows[].display",
      "type": "string",
      "required": false,
@@ -7986,6 +11711,14 @@
      "nullable": false,
      "go": "provider.QuotaWindow.Text",
      "core": true
+    },
+    {
+     "path": "data[].windows[].lane",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Lane",
+     "core": false
     },
     {
      "path": "data[].windows[].amount",
@@ -8028,11 +11761,59 @@
      "core": false
     },
     {
+     "path": "data[].windows[].outlasts",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Outlasts",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].free",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Free",
+     "core": false
+    },
+    {
      "path": "data[].windows[].balance",
      "type": "number",
      "required": false,
      "nullable": true,
      "go": "provider.QuotaWindow.Balance",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].balanceText",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.BalanceText",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].marker",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.Marker",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spent",
+     "type": "number",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.Spent",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spentSince",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.SpentSince",
      "core": false
     },
     {
@@ -8052,11 +11833,51 @@
      "core": false
     },
     {
+     "path": "data[].windows[].aside",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Aside",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].apart",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Apart",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].group",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Group",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].alertAt",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.AlertAt",
+     "core": false
+    },
+    {
      "path": "data[].windows[].credits",
      "type": "boolean",
      "required": false,
      "nullable": false,
      "go": "provider.QuotaWindow.Credits",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].extra",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Extra",
      "core": false
     },
     {
@@ -8084,6 +11905,30 @@
      "core": false
     },
     {
+     "path": "data[].windows[].plugin",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Plugin",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].pluginSays",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.PluginSays",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].ownCap",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.OwnCap",
+     "core": false
+    },
+    {
      "path": "data[].windows[].holds",
      "type": "object",
      "required": false,
@@ -8105,6 +11950,14 @@
      "required": false,
      "nullable": false,
      "go": "provider.WindowHolds.Cost",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].holds.baseCost",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowHolds.BaseCost",
      "core": false
     },
     {
@@ -8172,11 +12025,35 @@
      "core": false
     },
     {
+     "path": "data[].windows[].holds.routed.baseCost",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowHolds_Routed.BaseCost",
+     "core": false
+    },
+    {
      "path": "data[].windows[].holds.since",
      "type": "string(RFC3339 date-time)",
      "required": true,
      "nullable": false,
      "go": "provider.WindowHolds.Since",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].holds.prevAt",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.WindowHolds.PrevAt",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].holds.asOf",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.WindowHolds.AsOf",
      "core": false
     },
     {
@@ -8188,6 +12065,94 @@
      "core": false
     },
     {
+     "path": "data[].windows[].spend",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.Spend",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.cost",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Cost",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.perM",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowSpend.PerM",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.used",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Used",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.outside",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WindowSpend.Outside",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.readings",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Readings",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.calls",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Calls",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.r2",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.R2",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.sure",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Sure",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spend.since",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.WindowSpend.Since",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].spendWhy",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.SpendWhy",
+     "core": false
+    },
+    {
      "path": "data[].windows[].startsAt",
      "type": "string(RFC3339 date-time)",
      "required": false,
@@ -8196,11 +12161,67 @@
      "core": false
     },
     {
+     "path": "data[].windows[].period",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.Period",
+     "core": false
+    },
+    {
      "path": "data[].windows[].trayKind",
      "type": "string",
      "required": false,
      "nullable": false,
      "go": "provider.QuotaWindow.TrayKind",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].trayExtra",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.TrayExtra",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].heldBy",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.HeldBy",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].modelsOff",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaWindow.ModelsOff",
+     "core": false
+    },
+    {
+     "path": "data[].windows[].forModels",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaWindow.ForModels",
+     "core": false
+    },
+    {
+     "path": "data[].models",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.Models",
+     "core": false
+    },
+    {
+     "path": "data[].freeModels",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.FreeModels",
      "core": false
     },
     {
@@ -8252,6 +12273,14 @@
      "core": false
     },
     {
+     "path": "data[].balanceParts[].expires",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalancePart.Expires",
+     "core": false
+    },
+    {
      "path": "data[].balanceSplit",
      "type": "array",
      "required": false,
@@ -8289,6 +12318,14 @@
      "required": false,
      "nullable": false,
      "go": "provider.BalancePart.Error",
+     "core": false
+    },
+    {
+     "path": "data[].balanceSplit[].expires",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalancePart.Expires",
      "core": false
     },
     {
@@ -8372,11 +12409,187 @@
      "core": false
     },
     {
+     "path": "data[].estimate",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.Estimate",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.set",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.Set",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.at",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.At",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.spent",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.Spent",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.spentUnknown",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.SpentUnknown",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.currency",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.Currency",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.rate",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.Rate",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.left",
+     "type": "number",
+     "required": true,
+     "nullable": true,
+     "go": "provider.BalanceEstimate.Left",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.from",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.BalanceEstimate.From",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.refill",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalanceEstimate.Refill",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.refill.every",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "provider.Refill.Every",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.refill.day",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.Refill.Day",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.next",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalanceEstimate.Next",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalanceEstimate.Expiring",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring[].set",
+     "type": "number",
+     "required": true,
+     "nullable": false,
+     "go": "provider.ExpiringLeft.Set",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring[].at",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.ExpiringLeft.At",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring[].until",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "provider.ExpiringLeft.Until",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring[].left",
+     "type": "number",
+     "required": true,
+     "nullable": true,
+     "go": "provider.ExpiringLeft.Left",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expiring[].ends",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.ExpiringLeft.Ends",
+     "core": false
+    },
+    {
+     "path": "data[].estimate.expired",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.BalanceEstimate.Expired",
+     "core": false
+    },
+    {
      "path": "data[].sharedBalance",
      "type": "string",
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.SharedBalance",
+     "core": false
+    },
+    {
+     "path": "data[].creditsPool",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.CreditsPool",
+     "core": false
+    },
+    {
+     "path": "data[].samePlan",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.SamePlan",
      "core": false
     },
     {
@@ -8393,6 +12606,14 @@
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.Renew",
+     "core": false
+    },
+    {
+     "path": "data[].signInEnds",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.SignInEnds",
      "core": false
     },
     {
@@ -8441,6 +12662,22 @@
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.ReadDeferred",
+     "core": false
+    },
+    {
+     "path": "data[].readWhenAsked",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.ReadWhenAsked",
+     "core": false
+    },
+    {
+     "path": "data[].readError",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.ReadError",
      "core": false
     },
     {
@@ -8529,6 +12766,22 @@
      "required": false,
      "nullable": false,
      "go": "provider.ResetCard.Window",
+     "core": false
+    },
+    {
+     "path": "data[].resets.each[].id",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.ResetCard.ID",
+     "core": false
+    },
+    {
+     "path": "data[].resets.weekEnds",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.ResetCredits.WeekEnds",
      "core": false
     },
     {
@@ -8724,6 +12977,14 @@
      "core": false
     },
     {
+     "path": "data[].checkin.name",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.WorkBuddyCheckin.Name",
+     "core": false
+    },
+    {
      "path": "data[].checkin.day",
      "type": "string",
      "required": true,
@@ -8836,11 +13097,67 @@
      "core": false
     },
     {
+     "path": "data[].checkin.past",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.WorkBuddyCheckin.Past",
+     "core": false
+    },
+    {
+     "path": "data[].checkin.past[].day",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "provider.CheckinPast.Day",
+     "core": false
+    },
+    {
+     "path": "data[].checkin.past[].outcome",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "provider.CheckinPast.Outcome",
+     "core": false
+    },
+    {
+     "path": "data[].checkin.past[].credit",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.CheckinPast.Credit",
+     "core": false
+    },
+    {
+     "path": "data[].checkin.past[].msg",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.CheckinPast.Msg",
+     "core": false
+    },
+    {
      "path": "data[].checkinOff",
      "type": "boolean",
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.CheckinOff",
+     "core": false
+    },
+    {
+     "path": "data[].checkinKey",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.CheckinKey",
+     "core": false
+    },
+    {
+     "path": "data[].off",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.Off",
      "core": false
     },
     {
@@ -8852,11 +13169,67 @@
      "core": true
     },
     {
+     "path": "data[].actions",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.Actions",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].id",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "plugin.UsageAction.ID",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].label",
+     "type": "string",
+     "required": true,
+     "nullable": false,
+     "go": "plugin.UsageAction.Label",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].confirm",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "plugin.UsageAction.Confirm",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].labels",
+     "type": "object(map)",
+     "required": false,
+     "nullable": true,
+     "go": "plugin.UsageAction.Labels",
+     "core": false
+    },
+    {
+     "path": "data[].actions[].confirms",
+     "type": "object(map)",
+     "required": false,
+     "nullable": true,
+     "go": "plugin.UsageAction.Confirms",
+     "core": false
+    },
+    {
      "path": "data[].from",
      "type": "string",
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.From",
+     "core": false
+    },
+    {
+     "path": "data[].via",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.Via",
      "core": false
     },
     {
@@ -8881,6 +13254,38 @@
      "required": false,
      "nullable": false,
      "go": "provider.SubscriptionQuota.Seat",
+     "core": false
+    },
+    {
+     "path": "data[].wallet",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.Wallet",
+     "core": false
+    },
+    {
+     "path": "data[].named",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.Named",
+     "core": false
+    },
+    {
+     "path": "data[].key",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.Key",
+     "core": false
+    },
+    {
+     "path": "data[].signInKey",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.SignInKey",
      "core": false
     },
     {
@@ -8977,6 +13382,62 @@
      "required": false,
      "nullable": false,
      "go": "provider.GatewayKeyLimit.Unpriced",
+     "core": false
+    },
+    {
+     "path": "data[].routing",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.SubscriptionQuota.Routing",
+     "core": false
+    },
+    {
+     "path": "data[].routing[].span",
+     "type": "integer(nanoseconds)",
+     "required": false,
+     "nullable": false,
+     "go": "provider.lastWindow.Span",
+     "core": false
+    },
+    {
+     "path": "data[].routing[].model",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.lastWindow.Model",
+     "core": false
+    },
+    {
+     "path": "data[].routing[].aside",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.lastWindow.Aside",
+     "core": false
+    },
+    {
+     "path": "data[].routing[].models",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.lastWindow.Models",
+     "core": false
+    },
+    {
+     "path": "data[].routing[].notModels",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.lastWindow.NotModels",
+     "core": false
+    },
+    {
+     "path": "data[].toldOutlasts",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SubscriptionQuota.ToldOutlasts",
      "core": false
     }
    ]
@@ -9094,6 +13555,54 @@
      "nullable": true,
      "go": "provider.QuotaPoint.ResetsAt",
      "core": true
+    },
+    {
+     "path": "data[].lines[].points[].limit",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaPoint.Limit",
+     "core": true
+    },
+    {
+     "path": "data[].misses",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaHistory.Misses",
+     "core": true
+    },
+    {
+     "path": "data[].misses[].from",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.QuotaMiss.From",
+     "core": true
+    },
+    {
+     "path": "data[].misses[].to",
+     "type": "string(RFC3339 date-time)",
+     "required": true,
+     "nullable": false,
+     "go": "provider.QuotaMiss.To",
+     "core": true
+    },
+    {
+     "path": "data[].misses[].why",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.QuotaMiss.Why",
+     "core": true
+    },
+    {
+     "path": "data[].misses[].held",
+     "type": "string(RFC3339 date-time)",
+     "required": false,
+     "nullable": true,
+     "go": "provider.QuotaMiss.Held",
+     "core": true
     }
    ]
   },
@@ -9112,7 +13621,7 @@
     },
     {
      "file": "internal/gateway/key_limit.go",
-     "text": "out[\"issuerLimits\"] = budget.All(",
+     "text": "out[\"issuerLimits\"] = issuerLimits",
      "found": true
     },
     {
@@ -9198,6 +13707,46 @@
      "nullable": false,
      "go": "budget.Status.Hours",
      "core": true
+    },
+    {
+     "path": "limit.monthly",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "budget.Status.Monthly",
+     "core": false
+    },
+    {
+     "path": "limit.monthly.day",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Day",
+     "core": false
+    },
+    {
+     "path": "limit.monthly.hour",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Hour",
+     "core": false
+    },
+    {
+     "path": "limit.monthly.minute",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Minute",
+     "core": false
+    },
+    {
+     "path": "limit.monthly.zone",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Zone",
+     "core": false
     },
     {
      "path": "limit.start",
@@ -9296,6 +13845,14 @@
      "core": false
     },
     {
+     "path": "limit.models",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "budget.Status.Models",
+     "core": false
+    },
+    {
      "path": "limit.tokensLeft",
      "type": "integer",
      "required": true,
@@ -9320,6 +13877,70 @@
      "core": true
     },
     {
+     "path": "limit.issuer",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Issuer",
+     "core": false
+    },
+    {
+     "path": "limit.account",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Account",
+     "core": false
+    },
+    {
+     "path": "limit.accountWindow",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountWindow",
+     "core": false
+    },
+    {
+     "path": "limit.resetUnknown",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.ResetUnknown",
+     "core": false
+    },
+    {
+     "path": "limit.usedPct",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.UsedPct",
+     "core": false
+    },
+    {
+     "path": "limit.accountUsed",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountUsed",
+     "core": false
+    },
+    {
+     "path": "limit.accountUsedUnknown",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountUsedUnknown",
+     "core": false
+    },
+    {
+     "path": "limit.stopped",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Stopped",
+     "core": false
+    },
+    {
      "path": "limits[].period",
      "type": "string",
      "required": true,
@@ -9342,6 +13963,46 @@
      "nullable": false,
      "go": "budget.Status.Hours",
      "core": true
+    },
+    {
+     "path": "limits[].monthly",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "budget.Status.Monthly",
+     "core": false
+    },
+    {
+     "path": "limits[].monthly.day",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Day",
+     "core": false
+    },
+    {
+     "path": "limits[].monthly.hour",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Hour",
+     "core": false
+    },
+    {
+     "path": "limits[].monthly.minute",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Minute",
+     "core": false
+    },
+    {
+     "path": "limits[].monthly.zone",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Zone",
+     "core": false
     },
     {
      "path": "limits[].start",
@@ -9440,6 +14101,14 @@
      "core": false
     },
     {
+     "path": "limits[].models",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "budget.Status.Models",
+     "core": false
+    },
+    {
      "path": "limits[].tokensLeft",
      "type": "integer",
      "required": true,
@@ -9464,6 +14133,70 @@
      "core": true
     },
     {
+     "path": "limits[].issuer",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Issuer",
+     "core": false
+    },
+    {
+     "path": "limits[].account",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Account",
+     "core": false
+    },
+    {
+     "path": "limits[].accountWindow",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountWindow",
+     "core": false
+    },
+    {
+     "path": "limits[].resetUnknown",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.ResetUnknown",
+     "core": false
+    },
+    {
+     "path": "limits[].usedPct",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.UsedPct",
+     "core": false
+    },
+    {
+     "path": "limits[].accountUsed",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountUsed",
+     "core": false
+    },
+    {
+     "path": "limits[].accountUsedUnknown",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountUsedUnknown",
+     "core": false
+    },
+    {
+     "path": "limits[].stopped",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Stopped",
+     "core": false
+    },
+    {
      "path": "issuerLimits[].period",
      "type": "string",
      "required": true,
@@ -9486,6 +14219,46 @@
      "nullable": false,
      "go": "budget.Status.Hours",
      "core": true
+    },
+    {
+     "path": "issuerLimits[].monthly",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "budget.Status.Monthly",
+     "core": false
+    },
+    {
+     "path": "issuerLimits[].monthly.day",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Day",
+     "core": false
+    },
+    {
+     "path": "issuerLimits[].monthly.hour",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Hour",
+     "core": false
+    },
+    {
+     "path": "issuerLimits[].monthly.minute",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Minute",
+     "core": false
+    },
+    {
+     "path": "issuerLimits[].monthly.zone",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Zone",
+     "core": false
     },
     {
      "path": "issuerLimits[].start",
@@ -9584,6 +14357,14 @@
      "core": false
     },
     {
+     "path": "issuerLimits[].models",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "budget.Status.Models",
+     "core": false
+    },
+    {
      "path": "issuerLimits[].tokensLeft",
      "type": "integer",
      "required": true,
@@ -9606,6 +14387,70 @@
      "nullable": false,
      "go": "budget.Status.Spent",
      "core": true
+    },
+    {
+     "path": "issuerLimits[].issuer",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Issuer",
+     "core": false
+    },
+    {
+     "path": "issuerLimits[].account",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Account",
+     "core": false
+    },
+    {
+     "path": "issuerLimits[].accountWindow",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountWindow",
+     "core": false
+    },
+    {
+     "path": "issuerLimits[].resetUnknown",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.ResetUnknown",
+     "core": false
+    },
+    {
+     "path": "issuerLimits[].usedPct",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.UsedPct",
+     "core": false
+    },
+    {
+     "path": "issuerLimits[].accountUsed",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountUsed",
+     "core": false
+    },
+    {
+     "path": "issuerLimits[].accountUsedUnknown",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountUsedUnknown",
+     "core": false
+    },
+    {
+     "path": "issuerLimits[].stopped",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Stopped",
+     "core": false
     }
    ]
   },
@@ -9818,6 +14663,46 @@
      "core": true
     },
     {
+     "path": "limits[].monthly",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "budget.Status.Monthly",
+     "core": false
+    },
+    {
+     "path": "limits[].monthly.day",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Day",
+     "core": false
+    },
+    {
+     "path": "limits[].monthly.hour",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Hour",
+     "core": false
+    },
+    {
+     "path": "limits[].monthly.minute",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Minute",
+     "core": false
+    },
+    {
+     "path": "limits[].monthly.zone",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Zone",
+     "core": false
+    },
+    {
      "path": "limits[].start",
      "type": "string(RFC3339 date-time)",
      "required": true,
@@ -9914,6 +14799,14 @@
      "core": false
     },
     {
+     "path": "limits[].models",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "budget.Status.Models",
+     "core": false
+    },
+    {
      "path": "limits[].tokensLeft",
      "type": "integer",
      "required": true,
@@ -9936,6 +14829,70 @@
      "nullable": false,
      "go": "budget.Status.Spent",
      "core": true
+    },
+    {
+     "path": "limits[].issuer",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Issuer",
+     "core": false
+    },
+    {
+     "path": "limits[].account",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Account",
+     "core": false
+    },
+    {
+     "path": "limits[].accountWindow",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountWindow",
+     "core": false
+    },
+    {
+     "path": "limits[].resetUnknown",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.ResetUnknown",
+     "core": false
+    },
+    {
+     "path": "limits[].usedPct",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.UsedPct",
+     "core": false
+    },
+    {
+     "path": "limits[].accountUsed",
+     "type": "number",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountUsed",
+     "core": false
+    },
+    {
+     "path": "limits[].accountUsedUnknown",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.AccountUsedUnknown",
+     "core": false
+    },
+    {
+     "path": "limits[].stopped",
+     "type": "boolean",
+     "required": false,
+     "nullable": false,
+     "go": "budget.Status.Stopped",
+     "core": false
     }
    ]
   },
@@ -9949,7 +14906,7 @@
    "anchors": [
     {
      "file": "internal/gateway/concurrency.go",
-     "text": "writeJSON(w, 200, map[string]any{\"object\": \"concurrency\", \"data\": lanes, \"requests\": b.Requests, \"waiting\": waiting, \"tools\": b.Tools, \"active\": s.Active()})",
+     "text": "writeJSON(w, 200, map[string]any{\"object\": \"concurrency\", \"data\": lanes, \"requests\": b.Requests, \"keys\": keys, \"waiting\": waiting, \"tools\": b.Tools, \"active\": s.Active()})",
      "found": true
     }
    ],
@@ -10220,6 +15177,46 @@
      "core": false
     },
     {
+     "path": "limit.monthly",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "access.Limit.Monthly",
+     "core": false
+    },
+    {
+     "path": "limit.monthly.day",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Day",
+     "core": false
+    },
+    {
+     "path": "limit.monthly.hour",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Hour",
+     "core": false
+    },
+    {
+     "path": "limit.monthly.minute",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Minute",
+     "core": false
+    },
+    {
+     "path": "limit.monthly.zone",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Zone",
+     "core": false
+    },
+    {
      "path": "limit.tokens",
      "type": "integer",
      "required": false,
@@ -10249,6 +15246,38 @@
      "required": false,
      "nullable": false,
      "go": "access.Limit.Since",
+     "core": false
+    },
+    {
+     "path": "limit.models",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "access.Limit.Models",
+     "core": false
+    },
+    {
+     "path": "limit.account",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "access.Limit.Account",
+     "core": false
+    },
+    {
+     "path": "limit.accountWindow",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "access.Limit.AccountWindow",
+     "core": false
+    },
+    {
+     "path": "limit.usedPct",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "access.Limit.UsedPct",
      "core": false
     },
     {
@@ -10386,6 +15415,46 @@
      "core": false
     },
     {
+     "path": "keys[].limit.monthly",
+     "type": "object",
+     "required": false,
+     "nullable": true,
+     "go": "access.Limit.Monthly",
+     "core": false
+    },
+    {
+     "path": "keys[].limit.monthly.day",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Day",
+     "core": false
+    },
+    {
+     "path": "keys[].limit.monthly.hour",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Hour",
+     "core": false
+    },
+    {
+     "path": "keys[].limit.monthly.minute",
+     "type": "integer",
+     "required": true,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Minute",
+     "core": false
+    },
+    {
+     "path": "keys[].limit.monthly.zone",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "provider.SpendMonthlyReset.Zone",
+     "core": false
+    },
+    {
      "path": "keys[].limit.tokens",
      "type": "integer",
      "required": false,
@@ -10415,6 +15484,38 @@
      "required": false,
      "nullable": false,
      "go": "access.Limit.Since",
+     "core": false
+    },
+    {
+     "path": "keys[].limit.models",
+     "type": "array",
+     "required": false,
+     "nullable": true,
+     "go": "access.Limit.Models",
+     "core": false
+    },
+    {
+     "path": "keys[].limit.account",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "access.Limit.Account",
+     "core": false
+    },
+    {
+     "path": "keys[].limit.accountWindow",
+     "type": "string",
+     "required": false,
+     "nullable": false,
+     "go": "access.Limit.AccountWindow",
+     "core": false
+    },
+    {
+     "path": "keys[].limit.usedPct",
+     "type": "integer",
+     "required": false,
+     "nullable": false,
+     "go": "access.Limit.UsedPct",
      "core": false
     }
    ]
@@ -10463,7 +15564,12 @@
     },
     {
      "file": "internal/gateway/readonly.go",
-     "text": "const ReadOnlyCode = \"gateway_key_read_only\"",
+     "text": "const ReadOnlyCode = provider.KeyReadOnlyCode",
+     "found": true
+    },
+    {
+     "file": "internal/provider/remote_quotas.go",
+     "text": "const KeyReadOnlyCode = \"gateway_key_read_only\"",
      "found": true
     },
     {
@@ -10478,7 +15584,7 @@
     },
     {
      "file": "internal/gateway/lan.go",
-     "text": "return which + \" is not an enabled magpie gateway key: it is disabled, removed or mistyped\"",
+     "text": "return which + \" is not an enabled magpie gateway key: it is disabled, removed or mistyped (the magpie answering lists its keys under Gateway → Gateway keys)\"",
      "found": true
     },
     {

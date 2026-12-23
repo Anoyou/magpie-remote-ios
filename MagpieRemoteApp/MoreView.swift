@@ -12,7 +12,7 @@ struct MoreView: View {
 
     private var more: [AppPage] { model.dock.layout.morePages }
     /// 「页面」一组：不在底栏里的页面，按这个顺序。
-    private var pages: [AppPage] { [.home, .sessions, .routes, .usage, .chat, .keys, .library, .plugins].filter(more.contains) }
+    private var pages: [AppPage] { [.home, .sessions, .routes, .usage, .chat, .keys, .library, .masking, .plugins].filter(more.contains) }
     /// 读到了、而且兼容时的 magpie 版本（其余状态由 ManageStatusSection 单独显示）。
     private var magpieVersion: String? {
         guard store.phase == .ready, store.incompatible == nil else { return nil }
@@ -214,6 +214,14 @@ struct AppPageView: View {
             }
         case .library:
             ManageGate(title: page.title, subtitle: page.headerSubtitle) { LibraryPage(manage: $0) }
+        case .masking:
+            ManageGate(title: page.title, subtitle: page.headerSubtitle) { store in
+                if let service = MaskingServices.make(from: store.service) {
+                    MaskingView(store: store, service: service).id(store.configurationKey)
+                } else {
+                    ContentUnavailableView("脱敏", systemImage: page.symbol, description: Text("这台主机暂时不能读取脱敏记录。"))
+                }
+            }
         }
     }
 }
@@ -243,6 +251,7 @@ extension AppPage {
         case .usage: "more.usage"
         case .chat: "more.chat"
         case .library: "more.library"
+        case .masking: "more.masking"
         }
     }
 }
@@ -308,6 +317,7 @@ extension AppPage {
         case .chat: .teal
         case .keys: .yellow
         case .library: .brown
+        case .masking: .mint
         case .plugins: .pink
         case .hostTools: .gray
         case .web: .cyan

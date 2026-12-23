@@ -33,6 +33,7 @@
 		2E916FB0AA546CB45C54D614 /* LibrarySheetsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E92F0A28462A0302D066B35 /* LibrarySheetsUITests.swift */; };
 		3451D060920BEF28E9607C42 /* ManageUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2700C9BFBE9754CC3D979AB0 /* ManageUITests.swift */; };
 		35D255575382D36B60E6A361 /* ManageGroupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 068941B029A4B89038CE9F9F /* ManageGroupsView.swift */; };
+		3D3B896F8FB20ADAF5467262 /* MaskingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE76E66121C6CE5B53970D2 /* MaskingView.swift */; };
 		402156A6F7C67024BC8CEA17 /* OfficialIconViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E0F7A1DD10B13C5F72FFA8 /* OfficialIconViews.swift */; };
 		409B60F2ACE070CCD695A300 /* MagpieRemoteWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 208906F06A1D3AC98B888F34 /* MagpieRemoteWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		40D92CDAFCDD28C4919D472B /* DockUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3FC619A941C0D64DF0F8A56 /* DockUITests.swift */; };
@@ -83,6 +84,7 @@
 		A9A09336B65C34CEBE779D8F /* PageHeadersUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE86000AD568E7D738D33A75 /* PageHeadersUITests.swift */; };
 		ACB33B7408218952BAB7DCEA /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E44F19DB495C09B782A0B1C /* AppEnvironment.swift */; };
 		AF5A351B63781ABD368C4EE6 /* WidgetsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB846BC95EF9F98069F65F4 /* WidgetsUITests.swift */; };
+		B25BEFCE03718E8C6B43DDC2 /* MaskingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5171A7F02CF1A16B157EFB28 /* MaskingService.swift */; };
 		B362AD6B34D319D46E07AB24 /* QuotaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 726F02F062C85BC63F1B4072 /* QuotaUITests.swift */; };
 		B4E4D4C8F764510B8B77C96C /* DisabledModelsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 055DF5AD87593974351D583C /* DisabledModelsView.swift */; };
 		B88A7A879E326108B19B78CA /* WidgetProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A522998429764710306A89D9 /* WidgetProvider.swift */; };
@@ -180,6 +182,7 @@
 		3F433E0A2B7E68C69ECDB8E5 /* KeyLimitViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyLimitViews.swift; sourceTree = "<group>"; };
 		4276B4618D4C2849903B8C78 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		48C5EB01B38AD0699E80D214 /* ProviderDetailUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderDetailUITests.swift; sourceTree = "<group>"; };
+		5171A7F02CF1A16B157EFB28 /* MaskingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaskingService.swift; sourceTree = "<group>"; };
 		5234E96F7A47B3D758B204EB /* ProviderTestSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderTestSection.swift; sourceTree = "<group>"; };
 		539E56C3200203FA4B1DE6B0 /* DockNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockNavigation.swift; sourceTree = "<group>"; };
 		53B3684D1FBFD9F309DF04EE /* UsageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageView.swift; sourceTree = "<group>"; };
@@ -189,6 +192,7 @@
 		59AD83E4A36A7C989968FEF4 /* ProviderKeysSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderKeysSection.swift; sourceTree = "<group>"; };
 		5A28477491AADF9FAE59D54E /* LibraryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryService.swift; sourceTree = "<group>"; };
 		5CDF3F3ED69DBC6AF4B0861E /* AgentSessionsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentSessionsUITests.swift; sourceTree = "<group>"; };
+		5CE76E66121C6CE5B53970D2 /* MaskingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaskingView.swift; sourceTree = "<group>"; };
 		5DD330AB025C638D38D7F4B2 /* QuotaService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuotaService.swift; sourceTree = "<group>"; };
 		5E92F0A28462A0302D066B35 /* LibrarySheetsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibrarySheetsUITests.swift; sourceTree = "<group>"; };
 		6048AA6534925611CC245088 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
@@ -392,6 +396,8 @@
 				389C0198DFDDB6F053E5B0F4 /* ManageStore.swift */,
 				266FCFCA56DDCE23AA6EAA86 /* ManageView.swift */,
 				D0D0018F229A70CBA54BFECD /* ManageWebPageView.swift */,
+				5171A7F02CF1A16B157EFB28 /* MaskingService.swift */,
+				5CE76E66121C6CE5B53970D2 /* MaskingView.swift */,
 				793F539829F0FF3C2E4C218C /* MoreView.swift */,
 				28E0F7A1DD10B13C5F72FFA8 /* OfficialIconViews.swift */,
 				A24487A389E07B4E187370E2 /* PageHeader.swift */,
@@ -649,6 +655,8 @@
 				69142301CA8F2F563180E40F /* ManageStore.swift in Sources */,
 				7992886DB34CB4F2EA75D5AB /* ManageView.swift in Sources */,
 				5C0AC2052468A97ECF8620BB /* ManageWebPageView.swift in Sources */,
+				B25BEFCE03718E8C6B43DDC2 /* MaskingService.swift in Sources */,
+				3D3B896F8FB20ADAF5467262 /* MaskingView.swift in Sources */,
 				BE07FE492CF20ADED83A0B4F /* MoreView.swift in Sources */,
 				402156A6F7C67024BC8CEA17 /* OfficialIconViews.swift in Sources */,
 				53DE8926615F8E9A1A1D6644 /* PageHeader.swift in Sources */,
@@ -805,7 +813,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MAGPIE_APP_GROUP = group.com.magpieremote.personal;
-				MARKETING_VERSION = 0.6.3;
+				MARKETING_VERSION = 0.7.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -912,7 +920,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MAGPIE_APP_GROUP = group.com.magpieremote.personal;
-				MARKETING_VERSION = 0.6.3;
+				MARKETING_VERSION = 0.7.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

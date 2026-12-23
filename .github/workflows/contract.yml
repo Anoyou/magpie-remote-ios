@@ -39,7 +39,9 @@ on:
       - "!scripts/print-xcresult-failures.py"
       - "!scripts/ui-test-shards.py"
       - "!scripts/ci-sim-dyld-cache.sh"
+      - "!scripts/magpie_upstream.py"
       - "!.github/workflows/sim-cache.yml"
+      - "!.github/workflows/magpie-compat.yml"
   push:
     branches: [main]
     paths:
@@ -69,7 +71,9 @@ on:
       - "!scripts/print-xcresult-failures.py"
       - "!scripts/ui-test-shards.py"
       - "!scripts/ci-sim-dyld-cache.sh"
+      - "!scripts/magpie_upstream.py"
       - "!.github/workflows/sim-cache.yml"
+      - "!.github/workflows/magpie-compat.yml"
   workflow_dispatch:
     inputs:
       magpie_ref:
@@ -79,7 +83,7 @@ on:
       fallback_ref:
         description: "解析最新发布版失败时使用的 ref（已验证的提交）"
         required: false
-        default: "80af3b86a449c53bd0d26b08ac4d0a4cac191948"
+        default: "207072bcf4ffb2050d07a31b0b6e2b2ad39738ab"
   workflow_call:
     inputs:
       magpie_ref:
@@ -89,7 +93,7 @@ on:
       fallback_ref:
         type: string
         required: false
-        default: "80af3b86a449c53bd0d26b08ac4d0a4cac191948"
+        default: "207072bcf4ffb2050d07a31b0b6e2b2ad39738ab"
     outputs:
       magpie_ref:
         description: "实际测试的 magpie ref"
@@ -104,8 +108,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # 已验证的 magpie 提交（v0.1.2438）；workflow_dispatch / workflow_call 可覆盖。
-  TESTED_MAGPIE_REF: 80af3b86a449c53bd0d26b08ac4d0a4cac191948
+  # 已验证的 magpie 提交（v0.1.7134）；workflow_dispatch / workflow_call 可覆盖。
+  TESTED_MAGPIE_REF: 207072bcf4ffb2050d07a31b0b6e2b2ad39738ab
 
 jobs:
   contract:

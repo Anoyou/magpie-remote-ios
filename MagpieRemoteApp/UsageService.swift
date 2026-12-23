@@ -10,15 +10,15 @@ protocol UsageServing: Sendable {
 
 extension LiveRemoteService {
     func usageSummary(host: HostProfile, gatewayKey: String?, period: UsagePeriod) async throws -> UsageAccess<UsageSummary> {
-        try await GatewayClient(baseURL: host.gatewayURL, key: gatewayKey).usageSummary(period: period)
+        try await GatewayClient(host: host, key: gatewayKey).usageSummary(period: period)
     }
 
     func usageRequests(host: HostProfile, gatewayKey: String?, query: UsageRequestQuery) async throws -> UsageRequestPage {
-        try await GatewayClient(baseURL: host.gatewayURL, key: gatewayKey).usageRequests(query)
+        try await GatewayClient(host: host, key: gatewayKey).usageRequests(query)
     }
 
     func concurrency(host: HostProfile, gatewayKey: String?) async throws -> UsageAccess<ConcurrencySnapshot> {
-        try await GatewayClient(baseURL: host.gatewayURL, key: gatewayKey).concurrency()
+        try await GatewayClient(host: host, key: gatewayKey).concurrency()
     }
 }
 

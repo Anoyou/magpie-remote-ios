@@ -21,12 +21,21 @@ public struct WebSettings: Hashable, Sendable {
     public var disabledHits: [String: [String]]
     /// 可以选来停用的模型（官方「停用…」的选择器用 titleModels 里有供应商的那些）。
     public var titleModels: [SettingsModelRef]
+    /// 「脱敏」总开关（magpie 的 `redact`）：密钥、密码、Token 等是否换成占位符再发给厂商。
+    public var redact: Bool
+    /// 「个人信息 PII」开关（`redactPersonal`）：邮箱、电话、证件、银行卡等。
+    public var redactPersonal: Bool
+    /// 每种敏感类型现在的动作（`API_KEY` → mask / warn / block）；没列出的是主机默认。
+    public var redactActions: [String: String]
 
     public init(json: WebJSON) {
         version = json["version"]?.string
         lan = json["lan"]?.bool ?? false
         gateway = json["gateway"]?.string
         lanURLs = json["lanURLs"]?.strings ?? []
+        redact = json["redact"]?.bool ?? false
+        redactPersonal = json["redactPersonal"]?.bool ?? false
+        redactActions = (json["redactActions"]?.object ?? [:]).compactMapValues(\.string)
         agentOrder = json["agentOrder"]?.strings ?? []
         agentsHidden = json["agentsHidden"]?.strings ?? []
         agentsShown = json["agentsShown"]?.strings ?? []

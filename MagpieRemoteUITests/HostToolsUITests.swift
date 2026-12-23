@@ -36,7 +36,7 @@ final class HostToolsUITests: XCTestCase {
     /// 发现新版本：显示版本、未验证提示、中文说明；下载需要确认，下载完变成「重启并安装」，重启后回到最新版。
     func testHostUpdateDownloadAndRestart() {
         let app = launch(open: "manage.update", title: "主机更新")
-        XCTAssertTrue(element(containing: "v0.1.2450", in: app).appears(timeout: 10))
+        XCTAssertTrue(element(containing: "v0.1.7150", in: app).appears(timeout: 10))
         XCTAssertTrue(element(id: "update.compat", in: app).exists, "比已验证版本新时应提示")
         XCTAssertTrue(element(containing: "用量页可以按密钥筛选", in: app).appears(timeout: 10), "应显示中文更新说明")
 
@@ -55,7 +55,7 @@ final class HostToolsUITests: XCTestCase {
         confirmRestart.tap()
 
         XCTAssertTrue(element(id: "update.done", in: app).appears(timeout: 20), "主机回来后应显示已更新")
-        XCTAssertTrue(element(containing: "已更新到 v0.1.2450", in: app).exists)
+        XCTAssertTrue(element(containing: "已更新到 v0.1.7150", in: app).exists)
     }
 
     /// 调优：显示建议与说明；全部应用需要确认，之后显示「已在使用」并可撤销。
@@ -104,6 +104,15 @@ final class HostToolsUITests: XCTestCase {
         XCTAssertTrue(confirmPick.appears(timeout: 5), "换模型前应先确认")
         confirmPick.tap()
         wait(summary, contains: "Privacy Filter")
+    }
+
+    /// 「主机」页的「重新连接」：点一下重新测当前主机并重读数据，主机列表仍在。
+    func testHostsPageReconnect() {
+        let app = launch(open: "manage.hosts", title: "主机")
+        let button = element(id: "hosts.reconnect", in: app)
+        XCTAssertTrue(button.appears(timeout: 10), "「主机」页没有「重新连接」按钮")
+        button.tap()
+        XCTAssertTrue(element(id: "hosts.row", in: app).appears(timeout: 15), "重新连接后主机列表不见了")
     }
 
     private func wait(_ element: XCUIElement, contains text: String, timeout: TimeInterval = 15) {

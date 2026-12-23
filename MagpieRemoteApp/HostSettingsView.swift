@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import MagpieRemoteCore
 
 /// 「主机」设置（空状态的「添加主机」、「更新 Web 密钥」等处弹出）：添加 / 编辑 / 删除 / 切换主机。
@@ -21,7 +22,9 @@ struct HostSettingsView: View {
 /// 主机列表本身：「更多 › 当前主机」推入的就是它（切换主机的唯一入口），也用在弹出的「主机」设置里。
 struct HostListContent: View {
     @Environment(AppModel.self) private var model
+    @Environment(ManageStore.self) private var store
     @State private var editing: HostEditorTarget?
+    @State private var reconnecting = false
 
     var body: some View {
         List {
@@ -48,6 +51,21 @@ struct HostListContent: View {
                 } footer: {
                     Text("点一下切换当前主机；左滑可删除，删除时会一并清除这台主机保存在本机钥匙串里的密钥。")
                 }
+
+                Section {
+                    Button {
+                        Task { await reconnect() }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Label("重新连接", systemImage: "arrow.clockwise")
+                            if reconnecting { Spacer(); ProgressView() }
+                        }
+                    }
+                    .disabled(reconnecting)
+                    .accessibilityIdentifier("hosts.reconnect")
+                } footer: {
+                    Text("重新测试当前主机的连接，并重新读取各管理页的数据（主机上的 magpie 更新或改过设置之后点这里）。")
+                }
             }
 
             Section {
@@ -70,6 +88,14 @@ struct HostListContent: View {
         .navigationDestination(item: $editing) { target in
             HostEditorView(target: target)
         }
+    }
+
+    /// 重新测连接，并让各管理页重新读取（ManageStore 只在主机 / 密钥变了时自己重读）。
+    private func reconnect() async {
+        reconnecting = true
+        defer { reconnecting = false }
+        await model.reconnect()
+        await store.refresh()
     }
 }
 
@@ -117,16 +143,43 @@ private struct HostRow: View {
     }
 }
 
-/// 添加 / 编辑一台主机：地址、三种密钥（存 Keychain）、测试连接。
+/// 主机 mTLS 客户端证书的三份文件（magpie 签发）。
+enum HostCertificateKind: String, CaseIterable, Identifiable {
+    case clientCert, clientKey, ca
+    var id: String { rawValue }
+    var fileName: String {
+        switch self {
+        case .clientCert: "client.pem"
+        case .clientKey: "client-key.pem"
+        case .ca: "ca.pem"
+        }
+    }
+    /// PEM 块类型：私钥是 PRIVATE KEY，证书是 CERTIFICATE。
+    var pemLabel: String {
+        switch self {
+        case .clientKey: "PRIVATE KEY"
+        default: "CERTIFICATE"
+        }
+    }
+}
+
+/// 添加 / 编辑一台主机：地址、三种密钥（存 Keychain）、可选 mTLS 客户端证书、测试连接。
 struct HostEditorView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
     private let original: HostProfile?
+    @State private var hostID: UUID
     @State private var name: String
     @State private var address: String
     @State private var webAddress: String
     @State private var keys: [HostSecretKind: String] = [:]
+    @State private var certPEM: [HostCertificateKind: String] = [:]
+    @State private var certError: String?
+    @State private var importingCert = false
+    @State private var pendingCertKind: HostCertificateKind?
+    @State private var didSave = false
+    @State private var stagedCert = false
     @State private var testing = false
     @State private var testResult: Result<ConnectionReport, MagpieError>?
     @State private var saveError: String?
@@ -136,11 +189,13 @@ struct HostEditorView: View {
         switch target {
         case .new:
             original = nil
+            _hostID = State(initialValue: UUID())
             _name = State(initialValue: "我的 Mac")
             _address = State(initialValue: "")
             _webAddress = State(initialValue: "")
         case .existing(let host):
             original = host
+            _hostID = State(initialValue: host.id)
             _name = State(initialValue: host.name)
             _address = State(initialValue: host.gatewayURL.absoluteString)
             _webAddress = State(initialValue: host.webURL.absoluteString)
@@ -161,7 +216,7 @@ struct HostEditorView: View {
             web = HostProfile.normalizedURL(webAddress, defaultPort: HostProfile.defaultWebPort)
         }
         guard let web else { return nil }
-        return HostProfile(id: original?.id ?? UUID(), name: trimmedName, gatewayURL: gateway, webURL: web)
+        return HostProfile(id: hostID, name: trimmedName, gatewayURL: gateway, webURL: web)
     }
 
     var body: some View {
@@ -199,6 +254,39 @@ struct HostEditorView: View {
             }
 
             Section {
+                ForEach(HostCertificateKind.allCases) { kind in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(kind.fileName)
+                            Text(certPEM[kind] == nil ? "未导入" : "已导入")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button(certPEM[kind] == nil ? "导入" : "重新导入") {
+                            pendingCertKind = kind
+                            importingCert = true
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("host.cert.\(kind.rawValue)")
+                    }
+                }
+                if !certPEM.isEmpty {
+                    Button("移除客户端证书", role: .destructive) {
+                        certPEM = [:]; certError = nil
+                    }
+                    .accessibilityIdentifier("host.cert.clear")
+                }
+            } header: {
+                Text("客户端证书（mTLS）")
+            } footer: {
+                Text("主机在 magpie 设置里开启「要求客户端证书」时，导入 magpie 签发的 client.pem、client-key.pem、ca.pem 三份文件。三份必须成套；不用 mTLS 时留空即可。证书只保存在这台 iPhone 的钥匙串里。")
+            }
+
+            if let certError {
+                Section { Text(certError).foregroundStyle(.red) }
+            }
+
+            Section {
                 Button {
                     Task { await runTest() }
                 } label: {
@@ -227,6 +315,11 @@ struct HostEditorView: View {
         }
         .cardSpacing()
         .detailHeader(original == nil ? "添加主机" : "编辑主机")
+        .fileImporter(isPresented: $importingCert, allowedContentTypes: [.data, .text]) { result in
+            importCertificate(result)
+        }
+        .onAppear(perform: loadCertificate)
+        .onDisappear { cleanupStagedCertificate() }
         // 确认弹窗挂在整个表单上，不挂在列表里懒加载的那一节上（那样一节里每一行都会各挂一份）。
         .confirmationDialog("删除「\(original?.name ?? "")」？", isPresented: $confirmDelete, titleVisibility: .visible) {
             if let original {
@@ -254,8 +347,64 @@ struct HostEditorView: View {
         Binding(get: { keys[kind] ?? "" }, set: { keys[kind] = $0 })
     }
 
+    private func loadCertificate() {
+        guard certPEM.isEmpty, let original, let bundle = model.certificate(for: original.id) else { return }
+        certPEM = [.clientCert: bundle.clientCertPEM, .clientKey: bundle.clientKeyPEM, .ca: bundle.caPEM]
+    }
+
+    private func importCertificate(_ result: Result<URL, Error>) {
+        guard let kind = pendingCertKind else { return }
+        pendingCertKind = nil
+        guard case .success(let url) = result else { return }
+        let secured = url.startAccessingSecurityScopedResource()
+        defer { if secured { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) else {
+            certError = "无法读取证书文件。"
+            return
+        }
+        do {
+            _ = try ClientCertificatePEM.der(from: text, name: kind.fileName, label: kind.pemLabel)
+            certPEM[kind] = text
+            certError = nil
+        } catch {
+            certError = (error as? ClientCertificateError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+
+    /// 三份都齐时返回合集；一份都没有返回 nil；只导入了一部分或格式不对时抛错。
+    private func certificateBundle() throws -> ClientCertificateBundle? {
+        let imported = HostCertificateKind.allCases.filter { certPEM[$0] != nil }
+        if imported.isEmpty { return nil }
+        guard imported.count == HostCertificateKind.allCases.count else {
+            throw CertificateDraftError.incomplete
+        }
+        let bundle = ClientCertificateBundle(
+            clientCertPEM: certPEM[.clientCert] ?? "",
+            clientKeyPEM: certPEM[.clientKey] ?? "",
+            caPEM: certPEM[.ca] ?? ""
+        )
+        try ClientCertificatePEM.validate(bundle)
+        return bundle
+    }
+
+    /// 测试连接时给「还没保存的新主机」临时写入的证书，没保存就退出时清掉。
+    private func cleanupStagedCertificate() {
+        guard !didSave, original == nil, stagedCert else { return }
+        try? model.setCertificate(nil, for: hostID)
+    }
+
     private func runTest() async {
         guard let host = draft else { return }
+        do {
+            if let bundle = try certificateBundle() {
+                // 测试连接也走同一套会话：先按这台主机的 UUID 暂存证书，连得上再保存主机。
+                try model.setCertificate(bundle, for: host.id)
+                stagedCert = true
+            }
+        } catch {
+            certError = error.localizedDescription
+            return
+        }
         testing = true
         testResult = await model.testConnection(host, gatewayKey: keys[.gatewayKey]?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
         testing = false
@@ -263,6 +412,13 @@ struct HostEditorView: View {
 
     private func save() {
         guard let host = draft else { return }
+        let bundle: ClientCertificateBundle?
+        do {
+            bundle = try certificateBundle()
+        } catch {
+            certError = error.localizedDescription
+            return
+        }
         var secrets: [HostSecretKind: String?] = [:]
         for (kind, value) in keys {
             let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -270,10 +426,20 @@ struct HostEditorView: View {
         }
         do {
             try model.save(host, secrets: secrets)
+            try model.setCertificate(bundle, for: host.id)
+            didSave = true
             dismiss()
         } catch {
-            saveError = "保存密钥失败：\(error.localizedDescription)"
+            saveError = "保存失败：\(error.localizedDescription)"
         }
+    }
+}
+
+/// 客户端证书草稿不完整时的提示。
+enum CertificateDraftError: LocalizedError {
+    case incomplete
+    var errorDescription: String? {
+        "客户端证书需要 client.pem、client-key.pem 和 ca.pem 三份文件，请全部导入。"
     }
 }
 
