@@ -242,10 +242,13 @@ jobs:
       - name: 上传测试产物（给各 UI 测试 job）
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ios-test-products-${{ github.run_id }}-${{ github.run_attempt }}
+          # 产物名不带 run_attempt：这样单独重跑被取消的 UI 测试分片（gh run rerun --failed）时，
+          # 上一次 attempt 里「编译与打包」留下的测试产物还能被找到；整轮重跑时用 overwrite 覆盖。
+          name: ios-test-products-${{ github.run_id }}
           path: ${{ runner.temp }}/products
           retention-days: 1
           compression-level: 0
+          overwrite: true
           if-no-files-found: error
 
       - name: 打包未签名 IPA（供 main push 同树复用）
@@ -345,7 +348,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          NAME: ios-test-products-${{ github.run_id }}-${{ github.run_attempt }}
+          NAME: ios-test-products-${{ github.run_id }}
         run: |
           set -euo pipefail
           api() { curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$REPO/$1"; }
